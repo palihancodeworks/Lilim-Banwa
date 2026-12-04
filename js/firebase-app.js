@@ -9,6 +9,8 @@ import {
     getAuth,  
     GoogleAuthProvider,
     signInWithPopup,
+    signInWithRedirect,
+    getRedirectResult,
     onAuthStateChanged,
     signOut,
     reauthenticateWithPopup,
@@ -44,6 +46,23 @@ const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);  
 const googleProvider = new GoogleAuthProvider();
+
+// Popups are unreliable on mobile browsers: they can be blocked outright, or
+// (the error actually seen in testing) mobile Chrome's storage partitioning
+// loses the pending-sign-in state that lives in sessionStorage, so the popup
+// comes back with "missing initial state". A full-page redirect sidesteps
+// both, at the cost of a page reload instead of a popup.
+const isMobileBrowser = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+// After a redirect sign-in, the browser comes back here on a fresh load;
+// onAuthStateChanged (below) already repaints the nav for the signed-in
+// user, this just adds the same "Welcome" dialog a popup sign-in shows.
+getRedirectResult(auth).then(result => {
+    if (result && result.user) showWelcome(result.user);
+}).catch(error => {
+    console.error('Sign-in (redirect) failed', error);
+    alert('Sign-in did not work. Please try again.');
+});
 
 /* ---------- elements ---------- */
 const navSignInBtn  = document.getElementById('navSignInBtn');
@@ -138,6 +157,12 @@ async function startSignIn(button) {
     // even if the popup promise does not settle promptly in their browser.
     window.addEventListener('focus', restoreButton, { once: true });
     try {
+        if (isMobileBrowser) {
+            // Navigates away to Google and back - no code after this line
+            // runs until the browser returns with getRedirectResult() above.
+            await signInWithRedirect(auth, googleProvider);
+            return;
+        }
         const credential = await signInWithPopup(auth, googleProvider);
         showWelcome(credential.user);
     } catch (error) {
