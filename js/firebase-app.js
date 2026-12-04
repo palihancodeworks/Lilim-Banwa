@@ -4,7 +4,7 @@
 // Firestore access is enforced by the security rules on the server - this
 // file only asks, the rules decide.
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
+import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
 import {
     getAuth,  
     GoogleAuthProvider,
@@ -25,6 +25,7 @@ import {
     orderBy,
     limit,
     getDocs,
+    getCountFromServer,
     serverTimestamp  
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
@@ -39,7 +40,7 @@ const firebaseConfig = {
 // Safe in client code: restricted by Firebase's own key restrictions and by 
 // the Firestore security rules, not by secrecy.
 
-const app = initializeApp(firebaseConfig);
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);  
 const googleProvider = new GoogleAuthProvider();
@@ -312,7 +313,53 @@ function escapeHtml(value) {
 const recordsRef = collection(db, 'records');
 const addIcon = '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
+function animateMemberCount(output, total) {
+    if (!total || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+        output.textContent = String(total);
+        return;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            observer.unobserve(entry.target);
+            const duration = 900;
+            const begin = performance.now();
+            const ease = t => 1 - Math.pow(1 - t, 3);
+            function tick(now) {
+                const progress = Math.min((now - begin) / duration, 1);
+                output.textContent = String(Math.round(total * ease(progress)));
+                if (progress < 1) requestAnimationFrame(tick);
+                else output.textContent = String(total);
+            }
+            requestAnimationFrame(tick);
+        });
+    }, { threshold: 0.5 });
+    observer.observe(output);
+}
+
+async function loadMemberCount() {
+    const output = document.getElementById('memberCount');
+    if (!output) return;
+    try {
+        const snapshot = await getCountFromServer(query(recordsRef, where('published', '==', true)));
+        const creatorDocumentaries = document.querySelectorAll(
+            '#profiles > .profile-list:not(.profile-list-sm) > .pcard'
+        ).length;
+        animateMemberCount(output, snapshot.data().count + creatorDocumentaries);
+    } catch (error) {
+        console.error('Could not load the documentary count', error);
+        output.textContent = '—';
+    }
+}
+
+loadMemberCount();
+window.addEventListener('pageshow', event => {
+    if (event.persisted) loadMemberCount();
+});
+
 let myProfilesLoading = false;
+let myProfileCreating = false;
 async function renderMyProfiles() {
     if (!myProfileList || !myProfilesHead) return;
     if (!currentUser) {
@@ -342,18 +389,17 @@ async function renderMyProfiles() {
         const frag = document.createDocumentFragment();
         rows.forEach(row => {
             // Each card shows the photo from that specific tree's own
-            // documentation, when it has one -- falling back to the user's
-            // Google avatar only for a record with no photo uploaded yet.
-            const cardPhoto = row.photoUrl || avatar;
+            // documentation, when it has one -- falling back to a generic
+            // forest photo (not the user's tiny avatar) for a record with
+            // no photo uploaded yet.
+            const cardPhoto = row.photoUrl || 'img/temp1-optimized.jpg';
             const card = document.createElement('a');
             card.className = 'pcard pcard-sm tilt';
             card.href = 'shared/record.html?id=' + encodeURIComponent(row.id);
             card.innerHTML =
-                '<div class="pcard-banner banner-1"></div>' +
-                '<img class="pcard-avatar" src="' + escapeHtml(cardPhoto) + '" alt="' + escapeHtml(row.treeName || name) + '" loading="lazy" decoding="async">' +
+                '<div class="pcard-banner-sm" style="background-image:url(\'' + escapeHtml(cardPhoto) + '\')" role="img" aria-label="' + escapeHtml(row.treeName || name) + '"></div>' +
                 '<h2>' + escapeHtml(row.treeName || name) + '</h2>' +
-                '<span class="pcard-email">' + escapeHtml(email) + '</span>' +
-                '<span class="pcard-btn">View profile</span>';
+                '<span class="pcard-btn">View</span>';
             frag.appendChild(card);
         });
 
@@ -391,23 +437,48 @@ async function renderMyProfiles() {
 }
 
 async function addMyProfile(button) {
-    if (!currentUser) return;
+    if (!currentUser || myProfileCreating) return;
+    myProfileCreating = true;
     button.disabled = true;
     try {
+        let existingRecords;
+        try {
+            existingRecords = await getDocs(query(
+                recordsRef,
+                where('userId', '==', currentUser.uid),
+                limit(MAX_RECORDS)
+            ));
+        } catch (error) {
+            console.error('Could not verify your documentary record limit', error);
+            alert('Could not check your existing documentary records. No new record was added. Please try again.');
+            return;
+        }
+
+        if (existingRecords.size >= MAX_RECORDS) {
+            alert('You can have up to ' + MAX_RECORDS + ' documentary records.');
+            await renderMyProfiles();
+            return;
+        }
+
         const ref = await addDoc(recordsRef, {
             userId: currentUser.uid,
             authorName: currentUser.displayName || '',
+            authorEmail: currentUser.email || '',
+            authorPhotoUrl: currentUser.photoURL || '',
             treeName: '',
             scienceNote: '',
             myTreeNote: '',
             impactNote: '',
             progress: [],
+            published: false,
             createdAt: serverTimestamp()
         });
         window.location.href = 'shared/record.html?id=' + encodeURIComponent(ref.id);
     } catch (error) {
         console.error('Could not create a new profile', error);
         alert('Could not create a new profile. Please try again.');
-        button.disabled = false;
+    } finally {
+        myProfileCreating = false;
+        if (button.isConnected) button.disabled = false;
     }
 }

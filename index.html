@@ -53,6 +53,7 @@
             <a href="#aboutUs">ABOUT US</a>
             <a href="#profiles">PROFILES</a>
             <a href="#gallery">GALLERY</a>
+            <a href="shared/members.html">MEMBERS</a>
             <a href="shared/games.html">GAMES</a>
         </div>
         <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="main-navigation">
@@ -274,13 +275,13 @@
              Up to 4 of the signed-in user's own tree records, plus a "+" tile
              to add another while under that cap. -->
         <div class="about-head my-profiles-head" id="myProfilesHead" hidden>
-            <h1 class="about-title">YOUR PROFILE</h1>
-            <div class="about-sub"><span class="dot-line"></span><p>Select a profile to view their information.</p><span class="dot-line right"></span></div>
+            <h1 class="about-title">YOUR DOCUMENTARY</h1>
+            <div class="about-sub"><span class="dot-line"></span><p>Select your profile to view your documentary.</p><span class="dot-line right"></span></div>
         </div>
         <div class="profile-list profile-list-sm" id="myProfileList" hidden></div>
 
         <div class="profiles-discover">
-            <a class="hero-btn-ghost" href="#gallery"><span>Discover more</span></a>
+            <a class="hero-btn-ghost" href="shared/members.html"><span>See members' trees</span></a>
         </div>
     </section>
 
@@ -309,8 +310,8 @@
         </div>
 
         <div class="members reveal">
-            <span class="members-num" id="memberCount">0</span>
-            <p class="members-label">members sharing their story</p>
+            <span class="members-num" id="memberCount">—</span>
+            <p class="members-label">tree documentaries shared</p>
         </div>
     </section>
 
@@ -1330,7 +1331,18 @@
                     s.removeAttribute('aria-hidden');
                 }
             });
-            dots.forEach((d, i) => d.classList.toggle('is-on', i === index));
+            const visibleDotCount = Math.min(
+                n,
+                window.matchMedia('(max-width: 700px)').matches ? 5 : 11
+            );
+            const firstVisibleDot = Math.max(
+                0,
+                Math.min(index - Math.floor(visibleDotCount / 2), n - visibleDotCount)
+            );
+            dots.forEach((d, i) => {
+                d.hidden = i < firstVisibleDot || i >= firstVisibleDot + visibleDotCount;
+                d.classList.toggle('is-on', i === index);
+            });
         }
 
         function go(i) { index = ((i % n) + n) % n; layout(); }
@@ -1345,6 +1357,7 @@
 
         document.getElementById('flowPrev').addEventListener('click', () => { go(index - 1); hold(); });
         document.getElementById('flowNext').addEventListener('click', () => { next(); hold(); });
+        window.addEventListener('resize', layout);
         stage.addEventListener('mouseenter', stop);
         stage.addEventListener('mouseleave', start);
         document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
@@ -1356,34 +1369,6 @@
         start();
     })();
 
-    /* ---------- member count: read off the profile cards, so it cannot go stale ---------- */
-    (function () {
-        const out = document.getElementById('memberCount');
-        if (!out) return;
-        const total = document.querySelectorAll('#profiles .pcard').length;
-        if (!total) { out.textContent = '0'; return; }
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            out.textContent = String(total);
-            return;
-        }
-        const io = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-                if (!entry.isIntersecting) return;
-                io.unobserve(entry.target);
-                const duration = 900;
-                const begin = performance.now();
-                const ease = t => 1 - Math.pow(1 - t, 3);
-                function tick(now) {
-                    const t = Math.min((now - begin) / duration, 1);
-                    out.textContent = String(Math.round(total * ease(t)));
-                    if (t < 1) requestAnimationFrame(tick);
-                    else out.textContent = String(total);
-                }
-                requestAnimationFrame(tick);
-            });
-        }, { threshold: 0.5 });
-        io.observe(out);
-    })();
     </script>
 
     <dialog class="action-confirm-dialog" id="actionConfirmDialog" aria-labelledby="actionConfirmTitle" aria-describedby="actionConfirmMessage">

@@ -5,13 +5,49 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="../img/favicon.png" type="image/png">
     <title>Tree Playground | Lilim Banwa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tagalog&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="tab-base.css">
     <link rel="stylesheet" href="games.css">
+    <link rel="stylesheet" href="topbar.css">
 </head>
 <body>
-    <a class="gm-back" href="../index.html#profiles">&larr; Back to site</a>
+    <nav class="navbar" aria-label="Main navigation">
+        <div class="logo-links">
+            <a href="../index.html#top" class="brand">
+                <img class="brand-mark" src="../img/LilimBanwaLogo.png" width="32" height="32" alt="">
+                <span class="brand-text"><span class="brand-name">Lilim Banwa</span><span class="brand-baybayin">ᜎᜒᜋ᜔ ᜊᜈ᜔ᜏ</span></span>
+            </a>
+        </div>
+        <div class="nav-links" id="main-navigation">
+            <a href="../index.html#top">HOME</a>
+            <a href="../index.html#aboutUs">ABOUT US</a>
+            <a href="../index.html#profiles">PROFILES</a>
+            <a href="../index.html#gallery">GALLERY</a>
+            <a href="members.html">MEMBERS</a>
+            <a href="games.html" class="active" aria-current="page">GAMES</a>
+        </div>
+        <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="main-navigation">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-auth" id="navAuth">
+            <button class="nav-auth-btn" id="navSignInBtn" type="button">
+                <svg viewBox="0 0 48 48" width="15" height="15" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.2-5.1l-6.5-5.5C29.6 35 26.9 36 24 36c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.7l6.5 5.5C41.3 36 44 30.5 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+                <span>Sign in</span>
+            </button>
+            <button class="nav-user-chip" id="navUserChip" type="button" hidden title="Open account menu" aria-label="Open account menu" aria-expanded="false" aria-controls="navAccountMenu">
+                <img id="navUserAvatar" src="" alt="">
+                <span id="navUserName"></span>
+            </button>
+            <div class="nav-account-menu" id="navAccountMenu" hidden>
+                <div class="nav-account-email" id="navUserEmail"></div>
+                <button class="nav-sign-out-btn" id="navSignOutBtn" type="button"><span>Sign out</span></button>
+                <button class="nav-delete-account-btn" id="navDeleteAccountBtn" type="button"><span>Delete account &amp; records</span></button>
+            </div>
+        </div>
+    </nav>
 
     <main class="gm-playground">
+        <a class="page-back-link" href="../index.html#top" data-go-back><span aria-hidden="true">&larr;</span> Go back</a>
         <section class="gm-hero">
             <div class="gm-hero-copy">
                 <span class="gm-kicker">🌿 THE TREE TRAIL · FIVE MISSIONS</span>
@@ -106,5 +142,28 @@
 
         <p class="gm-contribution"><strong>Made together:</strong> Marlon and Ashler researched the tree facts and learning activities; the games were built collaboratively.</p>
     </main>
+    <dialog class="action-confirm-dialog" id="actionConfirmDialog" aria-labelledby="actionConfirmTitle" aria-describedby="actionConfirmMessage">
+        <div class="action-confirm-panel">
+            <span class="action-confirm-eyebrow">Lilim Banwa</span>
+            <h2 id="actionConfirmTitle"></h2>
+            <p id="actionConfirmMessage"></p>
+            <form method="dialog" class="action-confirm-actions">
+                <button class="action-confirm-cancel" type="submit" value="cancel">Cancel</button>
+                <button class="action-confirm-accept" id="actionConfirmAccept" type="submit" value="confirm">Confirm</button>
+            </form>
+        </div>
+    </dialog>
+    <dialog class="action-confirm-dialog welcome-dialog" id="welcomeDialog" aria-labelledby="welcomeTitle" aria-describedby="welcomeMessage">
+        <div class="action-confirm-panel">
+            <span class="action-confirm-eyebrow">Lilim Banwa</span>
+            <h2 id="welcomeTitle"></h2>
+            <p id="welcomeMessage">You are signed in and can manage your tree records from the homepage.</p>
+            <form method="dialog" class="action-confirm-actions">
+                <button class="action-confirm-accept" type="submit" value="continue" autofocus>Continue</button>
+            </form>
+        </div>
+    </dialog>
+    <script src="topbar.js" defer></script>
+    <script type="module" src="../js/firebase-app.js"></script>
 </body>
 </html>

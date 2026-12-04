@@ -21,18 +21,7 @@ body { margin: 0; padding: 24px 30px 40px; font-family: 'Agrandir', Arial, sans-
 .loc-coords span { font-size: 12.5px; color: #6d8f7c; text-transform: uppercase; letter-spacing: 0.04em; }
 .loc-coords strong { font-size: 14px; color: #0a4a2c; }
 
-.loc-images { display: flex; gap: 16px; }
-.loc-images img {
-    flex: 1;
-    aspect-ratio: 4 / 3;
-    width: 100%;
-    object-fit: cover;
-    border-radius: 18px;
-}
-
 @media (max-width: 700px) {
     body { padding: 16px 12px 30px; }
-    .loc-images { flex-direction: column; }
-    .loc-images img { aspect-ratio: 16 / 9; }
     .loc-coords { flex-direction: column; align-items: flex-start; gap: 4px; }
 }

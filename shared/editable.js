@@ -24,7 +24,7 @@ import {
     getFirestore,
     doc,
     getDoc,
-    setDoc,
+    writeBatch,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
@@ -53,6 +53,12 @@ if (cfg && cfg.pageId && cfg.ownerEmail) {
     let saveBtn = null;
     let statusEl = null;
 
+    function formatDate(date) {
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${month}/${day}/${date.getFullYear()}`;
+    }
+
     function applySaved() {
         const fields = saved.fields || {};
         const images = saved.images || {};
@@ -62,6 +68,10 @@ if (cfg && cfg.pageId && cfg.ownerEmail) {
                 el.innerHTML = fields[key];
             }
         });
+        const lastUpdated = document.querySelector('[data-field="lastUpdated"]');
+        if (lastUpdated && saved.updatedAt && typeof saved.updatedAt.toDate === 'function') {
+            lastUpdated.textContent = formatDate(saved.updatedAt.toDate());
+        }
         document.querySelectorAll('[data-field-img]').forEach(el => {
             const key = el.dataset.fieldImg;
             if (images[key]) el.src = images[key];
@@ -87,16 +97,34 @@ if (cfg && cfg.pageId && cfg.ownerEmail) {
     }
 
     async function saveAll() {
+        const updatedDate = formatDate(new Date());
+        const lastUpdated = document.querySelector('[data-field="lastUpdated"]');
+
         const fields = {};
         document.querySelectorAll('[data-field]').forEach(el => {
             fields[el.dataset.field] = el.innerHTML.trim();
         });
+        if (lastUpdated) fields.lastUpdated = updatedDate;
         const images = Object.assign({}, saved.images);
         document.querySelectorAll('[data-field-img]').forEach(el => {
             images[el.dataset.fieldImg] = el.getAttribute('src');
         });
-        saved = { fields, images, ownerEmail, updatedAt: serverTimestamp() };
-        await setDoc(doc(db, 'profilePages', pageId), saved, { merge: true });
+        const nextSaved = { fields, images, ownerEmail, updatedAt: serverTimestamp() };
+        const batch = writeBatch(db);
+        batch.set(doc(db, 'profilePages', pageId), nextSaved, { merge: true });
+
+        const overviewPageId = `${pageId.split('-')[0]}-overview`;
+        if (pageId !== overviewPageId) {
+            batch.set(doc(db, 'profilePages', overviewPageId), {
+                fields: { lastUpdated: updatedDate },
+                ownerEmail,
+                updatedAt: serverTimestamp()
+            }, { merge: true });
+        }
+
+        await batch.commit();
+        saved = nextSaved;
+        if (lastUpdated) lastUpdated.textContent = updatedDate;
     }
 
     function buildEditBar() {
@@ -128,6 +156,7 @@ if (cfg && cfg.pageId && cfg.ownerEmail) {
 
     function wireTextFields() {
         document.querySelectorAll('[data-field]').forEach(el => {
+            if (el.dataset.field === 'lastUpdated') return;
             el.setAttribute('contenteditable', 'true');
             el.addEventListener('input', markDirty);
         });

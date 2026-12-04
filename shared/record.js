@@ -1,8 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
 import {
-    getFirestore, doc, getDoc, updateDoc,
-    collection, query, where, orderBy, limit, getDocs
+    getFirestore, doc, getDoc, updateDoc, deleteDoc,
+    collection, query, where, limit, getDocs
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -48,6 +48,7 @@ document.addEventListener('keydown', event => {
 /* ---------- load the record ---------- */
 const params = new URLSearchParams(window.location.search);
 const recordId = params.get('id');
+const returnToMembers = params.get('from') === 'members';
 
 const statusEl = document.getElementById('rStatus');
 const contentEl = document.getElementById('rContent');
@@ -58,6 +59,7 @@ const fPhotoInput = document.getElementById('fPhotoInput');
 const fPhotoPreview = document.getElementById('fPhotoPreview');
 const fPhotoEmpty = document.getElementById('fPhotoEmpty');
 const fPhotoBtn = document.getElementById('fPhotoBtn');
+const fPhotoSaveBtn = document.getElementById('fPhotoSaveBtn');
 const fPhotoRemoveBtn = document.getElementById('fPhotoRemoveBtn');
 const fPhotoStatus = document.getElementById('fPhotoStatus');
 const fMyTreeNote = document.getElementById('fMyTreeNote');
@@ -70,9 +72,18 @@ const rProfileEmail = document.getElementById('rProfileEmail');
 const psPlants = document.getElementById('psPlants');
 const psPlantsList = document.getElementById('psPlantsList');
 const mtTreeTitle = document.getElementById('mtTreeTitle');
+const rTreeTitle = document.getElementById('rTreeTitle');
 const sumTreeName = document.getElementById('sumTreeName');
 const sumLocation = document.getElementById('sumLocation');
 const sumStarted = document.getElementById('sumStarted');
+
+const rDangerZone = document.getElementById('rDangerZone');
+const rDeleteBtn = document.getElementById('rDeleteBtn');
+const rDeleteStatus = document.getElementById('rDeleteStatus');
+const rPublishControl = document.getElementById('rPublishControl');
+const rPublishDescription = document.getElementById('rPublishDescription');
+const rPublishBtn = document.getElementById('rPublishBtn');
+const rPublishStatus = document.getElementById('rPublishStatus');
 
 const progressForm = document.getElementById('progressForm');
 const fProgressDate = document.getElementById('fProgressDate');
@@ -139,7 +150,7 @@ fPhotoInput.addEventListener('change', async () => {
     try {
         const dataUrl = await resizeToDataURL(file, 900);
         showPhoto(dataUrl);
-        fPhotoStatus.textContent = 'Photo ready \u2014 click Save in My Tree';
+        fPhotoStatus.textContent = 'Photo ready \u2014 click Save photo';
     } catch (error) {
         console.error('Could not use that photo', error);
         fPhotoStatus.className = 'r-photo-status is-error';
@@ -154,31 +165,56 @@ fPhotoRemoveBtn.addEventListener('click', () => {
     fPhotoStatus.textContent = '';
 });
 
-function renderProfileHeader(user) {
-    const name = user.displayName || (user.email ? user.email.split('@')[0] : 'You');
+function renderProfileHeader(data, ownerUser) {
+    const name = (ownerUser && ownerUser.displayName) || data.authorName ||
+        (ownerUser && ownerUser.email ? ownerUser.email.split('@')[0] : 'Tree owner');
     rProfileName.textContent = name;
-    rProfileEmail.textContent = user.email || '';
-    if (user.photoURL) {
-        rAvatarImg.src = user.photoURL;
+    rProfileEmail.textContent = (ownerUser && ownerUser.email) || data.authorEmail || '';
+    const photoURL = (ownerUser && ownerUser.photoURL) || data.authorPhotoUrl;
+    if (photoURL) {
+        rAvatarImg.src = photoURL;
         rAvatarImg.hidden = false;
         rAvatarInitial.hidden = true;
+        rAvatarImg.onerror = () => {
+            if (ownerUser && ownerUser.photoURL && rAvatarImg.src !== ownerUser.photoURL) {
+                rAvatarImg.src = ownerUser.photoURL;
+                return;
+            }
+            rAvatarImg.hidden = true;
+            rAvatarInitial.textContent = name.charAt(0).toUpperCase();
+            rAvatarInitial.hidden = false;
+        };
     } else {
+        rAvatarImg.onerror = null;
         rAvatarInitial.textContent = name.charAt(0).toUpperCase();
         rAvatarInitial.hidden = false;
         rAvatarImg.hidden = true;
     }
 }
 
-async function renderMyPlants(uid) {
+async function renderMyPlants(ownerId) {
     try {
-        const snap = await getDocs(query(recordsRef, where('userId', '==', uid), orderBy('createdAt', 'asc'), limit(4)));
+        const filters = [where('userId', '==', ownerId)];
+        if (!isOwner) filters.push(where('published', '==', true));
+        const snap = await getDocs(query(recordsRef, ...filters, limit(4)));
         if (snap.empty) { psPlants.hidden = true; return; }
         const frag = document.createDocumentFragment();
-        snap.forEach(docSnap => {
+        const plantDocs = snap.docs.sort((a, b) => {
+            const aTime = a.data().createdAt && a.data().createdAt.toMillis
+                ? a.data().createdAt.toMillis()
+                : 0;
+            const bTime = b.data().createdAt && b.data().createdAt.toMillis
+                ? b.data().createdAt.toMillis()
+                : 0;
+            return aTime - bTime;
+        });
+        plantDocs.forEach(docSnap => {
             const d = docSnap.data();
+            const isCurrent = docSnap.id === recordId;
             const a = document.createElement('a');
-            a.className = 'ps-plant-link' + (docSnap.id === recordId ? ' is-current' : '');
-            a.href = 'record.html?id=' + docSnap.id;
+            a.className = 'ps-plant-link' + (isCurrent ? ' is-current' : '');
+            a.href = 'record.html?id=' + encodeURIComponent(docSnap.id) + (returnToMembers ? '&from=members' : '');
+            if (isCurrent) a.setAttribute('aria-current', 'page');
             a.textContent = d.treeName || 'Untitled tree';
             frag.appendChild(a);
         });
@@ -226,13 +262,26 @@ function renderProgress(entries) {
 function setReadOnly() {
     [fTreeName, fLocation, fMyTreeNote, fImpactNote, fStoryNote].forEach(el => { el.disabled = true; });
     fPhotoBtn.hidden = true;
+    fPhotoSaveBtn.hidden = true;
     fPhotoRemoveBtn.hidden = true;
     document.querySelectorAll('.r-save').forEach(btn => { btn.hidden = true; });
+    rPublishControl.hidden = true;
     progressForm.hidden = true;
 }
 
+function renderPublishControl() {
+    const isPublished = recordData.published === true;
+    rPublishBtn.textContent = isPublished ? 'Unpublish from Members’ Trees' : 'Publish to Members’ Trees';
+    rPublishDescription.textContent = isPublished
+        ? 'Your documentary is visible to other members in Members’ Trees.'
+        : 'Your documentary is private until you publish it.';
+    rPublishControl.hidden = !isOwner;
+}
+
 function updateTreeTitle() {
-    mtTreeTitle.textContent = fTreeName.value.trim() || 'Why I chose this tree';
+    const treeName = fTreeName.value.trim();
+    mtTreeTitle.textContent = treeName || 'Why I chose this tree';
+    rTreeTitle.textContent = treeName || 'Untitled tree';
 }
 fTreeName.addEventListener('input', updateTreeTitle);
 
@@ -271,23 +320,75 @@ async function loadRecord() {
         }
         recordData = snap.data();
         isOwner = Boolean(auth.currentUser && auth.currentUser.uid === recordData.userId);
-
-        if (auth.currentUser) renderProfileHeader(auth.currentUser);
+        if (!isOwner && recordData.published !== true) {
+            statusEl.textContent = 'This documentary is private or unavailable.';
+            return;
+        }
+        const ownerUser = isOwner ? auth.currentUser : null;
+        renderProfileHeader(recordData, ownerUser);
 
         fillForm(recordData);
         if (!isOwner) setReadOnly();
-        if (isOwner) renderMyPlants(auth.currentUser.uid);
+        renderMyPlants(recordData.userId);
+        if (isOwner) {
+            const ownerProfile = {};
+            if (auth.currentUser.displayName && auth.currentUser.displayName !== recordData.authorName) {
+                ownerProfile.authorName = auth.currentUser.displayName;
+            }
+            if (auth.currentUser.email && auth.currentUser.email !== recordData.authorEmail) {
+                ownerProfile.authorEmail = auth.currentUser.email;
+            }
+            if (auth.currentUser.photoURL && auth.currentUser.photoURL !== recordData.authorPhotoUrl) {
+                ownerProfile.authorPhotoUrl = auth.currentUser.photoURL;
+            }
+            if (Object.keys(ownerProfile).length) {
+                try {
+                    await updateDoc(recordRef, ownerProfile);
+                    Object.assign(recordData, ownerProfile);
+                } catch (error) {
+                    console.error('Could not save owner Google profile details', error);
+                }
+            }
+        }
+        rDangerZone.hidden = !isOwner;
+        renderPublishControl();
 
         document.title = 'Lilim Banwa';
         statusEl.hidden = true;
         contentEl.hidden = false;
     } catch (error) {
         console.error('Could not load this tree profile', error);
-        statusEl.textContent = 'This tree profile could not be loaded just now.';
+        statusEl.textContent = error.code === 'permission-denied'
+            ? 'This documentary is private or unavailable.'
+            : 'This tree profile could not be loaded just now.';
     }
 }
 
 onAuthStateChanged(auth, () => { loadRecord(); });
+
+/* ---------- publishing this record ---------- */
+rPublishBtn.addEventListener('click', async () => {
+    if (!isOwner || !recordRef || rPublishBtn.disabled) return;
+    const published = recordData.published !== true;
+    rPublishBtn.disabled = true;
+    rPublishStatus.className = 'r-save-status';
+    rPublishStatus.textContent = published ? 'Publishing…' : 'Unpublishing…';
+    try {
+        await updateDoc(recordRef, { published });
+        recordData.published = published;
+        renderPublishControl();
+        rPublishStatus.className = 'r-save-status is-ok';
+        rPublishStatus.textContent = published
+            ? 'Your documentary is now visible in Members’ Trees.'
+            : 'Your documentary is no longer visible to other members.';
+    } catch (error) {
+        console.error('Could not update documentary visibility', error);
+        rPublishStatus.className = 'r-save-status is-error';
+        rPublishStatus.textContent = 'Could not change visibility. Please try again.';
+    } finally {
+        rPublishBtn.disabled = false;
+    }
+});
 
 /* ---------- saving each section ---------- */
 const paneFields = {
@@ -295,7 +396,6 @@ const paneFields = {
     mytree: () => ({
         treeName: fTreeName.value.trim(),
         location: fLocation.value.trim() || null,
-        photoUrl: photoValue || null,
         myTreeNote: fMyTreeNote.value.trim()
     }),
     impact: () => ({ impactNote: fImpactNote.value.trim() })
@@ -313,6 +413,7 @@ document.querySelectorAll('.r-save').forEach(button => {
             await updateDoc(recordRef, updates);
             Object.assign(recordData, updates);
             if (pane === 'mytree') {
+                updateTreeTitle();
                 sumTreeName.textContent = recordData.treeName || 'Not set yet';
                 sumLocation.textContent = recordData.location || 'Not set yet';
             }
@@ -324,6 +425,25 @@ document.querySelectorAll('.r-save').forEach(button => {
             button.disabled = false;
         }
     });
+});
+
+fPhotoSaveBtn.addEventListener('click', async () => {
+    if (!isOwner || !recordRef) return;
+    fPhotoSaveBtn.disabled = true;
+    fPhotoStatus.className = 'r-photo-status';
+    fPhotoStatus.textContent = 'Saving photo\u2026';
+    try {
+        await updateDoc(recordRef, { photoUrl: photoValue });
+        recordData.photoUrl = photoValue;
+        fPhotoStatus.className = 'r-photo-status is-ok';
+        fPhotoStatus.textContent = 'Photo saved.';
+    } catch (error) {
+        console.error('Could not save the plant photo', error);
+        fPhotoStatus.className = 'r-photo-status is-error';
+        fPhotoStatus.textContent = 'Could not save the photo. Please try again.';
+    } finally {
+        fPhotoSaveBtn.disabled = false;
+    }
 });
 
 /* ---------- adding a progress update ---------- */
@@ -347,5 +467,31 @@ progressForm.addEventListener('submit', async (event) => {
         alert('Could not add that update. Please try again.');
     } finally {
         submitBtn.disabled = false;
+    }
+});
+
+/* ---------- deleting this record ---------- */
+rDeleteBtn.addEventListener('click', async () => {
+    if (!isOwner || !recordRef) return;
+    const treeLabel = (recordData && recordData.treeName) ? ('"' + recordData.treeName + '"') : 'this tree record';
+    if (!confirm('Delete ' + treeLabel + '? This cannot be undone, and it will disappear from the Members\' Trees page too.')) return;
+
+    rDeleteBtn.disabled = true;
+    rDeleteStatus.className = 'r-save-status';
+    rDeleteStatus.textContent = 'Deleting\u2026';
+    try {
+        await deleteDoc(recordRef);
+        rDeleteStatus.className = 'r-save-status is-ok';
+        rDeleteStatus.textContent = returnToMembers
+            ? 'Deleted. Returning to Members\' Trees\u2026'
+            : 'Deleted. Taking you back\u2026';
+        setTimeout(() => {
+            window.location.href = returnToMembers ? 'members.html' : '../index.html#profiles';
+        }, 900);
+    } catch (error) {
+        console.error('Could not delete this record', error);
+        rDeleteStatus.className = 'r-save-status is-error';
+        rDeleteStatus.textContent = 'Could not delete this record. Please try again.';
+        rDeleteBtn.disabled = false;
     }
 });
