@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../img/favicon.png" type="image/png">
+    <title>Seedling Steps | Tree Playground</title>
+    <link rel="stylesheet" href="tab-base.css">
+    <link rel="stylesheet" href="seedling-steps.css">
+</head>
+<body>
+    <a class="ss-back" href="games.html">&larr; All games</a>
+    <a class="ss-back" href="../index.html#profiles">&middot; Home</a>
+
+    <main class="ss-shell">
+        <header class="ss-hero">
+            <span class="ss-kicker">🌰 Growth puzzle</span>
+            <h1>Seedling Steps</h1>
+            <p>Every big tree starts small. Can you put these early growth stages in the right order?</p>
+        </header>
+
+        <section class="ss-learning" aria-label="How a tree grows">
+            <span aria-hidden="true">💧</span>
+            <p>A seed takes in water, begins to germinate, and sends out a root and shoot. The young plant grows into a seedling, then a sapling, and eventually a mature tree.</p>
+        </section>
+
+        <section class="ss-game" aria-labelledby="ssTitle">
+            <div class="ss-game-heading">
+                <div>
+                    <p class="ss-eyebrow">Your challenge</p>
+                    <h2 id="ssTitle">Build the growth journey</h2>
+                </div>
+                <span class="ss-count" id="ssCount">0 of 6 chosen</span>
+            </div>
+
+            <div class="ss-options" id="ssOptions" aria-label="Choose a growth stage"></div>
+
+            <div class="ss-order-box">
+                <h3>Your order <span>(tap a step to remove it)</span></h3>
+                <ol class="ss-order" id="ssOrder"></ol>
+            </div>
+
+            <div class="ss-actions">
+                <button class="ss-button ss-button-light" id="ssUndo" type="button" disabled>Undo last</button>
+                <button class="ss-button" id="ssCheck" type="button" disabled>Check my order</button>
+                <button class="ss-button ss-button-light" id="ssRestart" type="button">Mix it up</button>
+            </div>
+            <p class="ss-feedback" id="ssFeedback" aria-live="polite"></p>
+        </section>
+    </main>
+
+    <script src="seedling-steps.js"></script>
+</body>
+</html>

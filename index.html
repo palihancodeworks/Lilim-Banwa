@@ -2,75 +2,1499 @@
 <html lang="en">
 
 <head>
+    <meta name="view-transition" content="same-origin">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>A Tree's Journey</title>
-
-    <!-- Connects this page to the CSS file (must be in the SAME folder) -->
+    <meta name="description" content="Lilim Banwa: documenting a sapling's growth, month by month.">
+    <link rel="icon" href="img/favicon.png" type="image/png">
+    <title>Lilim Banwa</title>
+    <script>
+        document.documentElement.classList.add('hero-pending', 'hero-loading');
+        if (location.hash && location.hash !== '#top') {
+            document.documentElement.classList.add('jump');
+        }
+    </script>
+    <style>
+        html.jump { scroll-behavior: auto; }
+        html.hero-pending { scroll-behavior: auto; }
+        html.jump .hero { visibility: hidden; }
+        html.hero-pending .hero-text { visibility: hidden; }
+    </style>
+    <!-- open the connections to the CDN and the database early, so the
+         handshake is not sitting on the critical path later -->
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
     <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;600&family=League+Gothic&family=Noto+Sans+Tagalog&display=swap" rel="stylesheet">
+    <link rel="preload" as="image" href="img/qrScan.png">
+    <link rel="preload" as="image" href="img/qrInstaPay.png">
 </head>
 
-<!-- id="top" = the very top of the page. Logo and "Home" jump here. -->
 <body id="top">
+
+    <!-- ========== PRELOADER ========== -->
+    <div class="preloader" id="preloader" aria-hidden="true">
+    </div>
+
+    <div class="scroll-progress"></div>
 
     <!-- ========== NAVIGATION BAR ========== -->
     <nav class="navbar">
-
         <div class="logo-links">
-            <a href="#top">A Tree's Journey</a>
+            <a href="index.html" class="brand">
+                <img class="brand-mark" src="img/LilimBanwaLogo.png" width="32" height="32" alt="">
+                <span class="brand-text"><span class="brand-name">Lilim Banwa</span><span class="brand-baybayin">ᜎᜒᜋ᜔ ᜊᜈ᜔ᜏ</span></span>
+            </a>
         </div>
 
-        <div class="nav-links">
-            <a href="#top">Home</a>
-            <a href="#aboutUs">About Us</a>
-            <a href="#profiles">Profiles</a>
-            <a href="#gallery">Gallery</a>
+        <div class="nav-links" id="main-navigation">
+            <a href="#top">HOME</a>
+            <a href="#aboutUs">ABOUT US</a>
+            <a href="#profiles">PROFILES</a>
+            <a href="#gallery">GALLERY</a>
+            <a href="shared/games.html">GAMES</a>
         </div>
+        <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="main-navigation">
+            <span></span><span></span><span></span>
+        </button>
 
+        <div class="nav-auth" id="navAuth">
+            <button class="nav-auth-btn" id="navSignInBtn" type="button">
+                <svg viewBox="0 0 48 48" width="15" height="15" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.2-5.1l-6.5-5.5C29.6 35 26.9 36 24 36c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.7l6.5 5.5C41.3 36 44 30.5 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+                <span>Sign in</span>
+            </button>
+            <button class="nav-user-chip" id="navUserChip" type="button" hidden title="Open account menu" aria-label="Open account menu" aria-expanded="false" aria-controls="navAccountMenu">
+                <img id="navUserAvatar" src="" alt="">
+                <span id="navUserName"></span>
+            </button>
+            <div class="nav-account-menu" id="navAccountMenu" hidden>
+                <div class="nav-account-email" id="navUserEmail"></div>
+                <button class="nav-sign-out-btn" id="navSignOutBtn" type="button">
+                    <span>Sign out</span>
+                </button>
+                <button class="nav-delete-account-btn" id="navDeleteAccountBtn" type="button">
+                    <span>Delete account &amp; records</span>
+                </button>
+            </div>
+        </div>
     </nav>
 
-    <!-- ========== HOME SECTION (forest picture + title) ========== -->
-    <section class="hero" id="home">
-        <img src="img/homepg.jpg">
+    <!-- ========== HOME SECTION (forest picture, stays fixed) ========== -->
+    <section class="hero">
+        <img src="img/homepg1-optimized.jpg" alt="Forest" fetchpriority="high" decoding="async">
+        <div class="hero-text">
+            <h1>
+                <span class="t-line">Mula sa ugat</span>
+                <span class="hero-line"></span>
+                <span class="t-line">tungo sa lilim</span>
+            </h1>
+            <p>A living record of one sapling's growth, rooted here and watched over, season after season.</p>
+            <div class="hero-actions">
+                <a class="hero-btn" href="#context-heading">
+                    <span>Discover</span>
+                    <svg class="hero-btn-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+                </a>
+
+                <button class="hero-btn-ghost" id="heroVideoBtn" type="button">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.86l11.14-6.86a1 1 0 0 0 0-1.72L9.52 4.28A1 1 0 0 0 8 5.14z"/></svg>
+                    <span>Watch video</span>
+                </button>
+
+                <button class="hero-btn-quiet" id="heroSignInBtn" type="button">
+                    <svg viewBox="0 0 48 48" width="15" height="15" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.2-5.1l-6.5-5.5C29.6 35 26.9 36 24 36c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.7l6.5 5.5C41.3 36 44 30.5 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+                    <span>Sign in</span>
+                </button>
+            </div>
+        </div>
+        <div class="hero-overlay"></div>
+    </section>
+
+    <div class="hero-spacer"></div>
+
+    <!-- ========== WHY IT MATTERS (real figures, sourced) ========== -->
+    <section id="context">
+        <div class="about-head" id="context-heading">
+            <span class="eyebrow">Why it matters</span>
+            <h1 class="about-title">ONE TREE, IN CONTEXT</h1>
+            <div class="about-sub"><span class="dot-line"></span><p>The numbers behind why a single sapling is worth recording</p><span class="dot-line right"></span></div>
+        </div>
+
+        <div class="stat-row">
+            <div class="stat reveal">
+                <span class="stat-num" data-to="24.07" data-dec="2" data-suffix="%">0%</span>
+                <h3>of the country was forest in 2022</h3>
+                <p>The 2022 Philippine Forestry Statistics report 7.22 million hectares of forest cover, or 24.07% of the country&rsquo;s land area.</p>
+            </div>
+            <div class="stat reveal reveal-d2">
+                <span class="stat-num" data-to="200" data-suffix="K">0K</span>
+                <h3>hectares of primary forest lost, 2002&ndash;2025</h3>
+                <p>Global Forest Watch data reported in 2026 tracks this primary-forest loss. It is a different measure from total forest cover.</p>
+            </div>
+            <div class="stat reveal reveal-d3">
+                <span class="stat-num" data-to="1.42" data-dec="2" data-suffix="M">0M</span>
+                <h3>hectares of tree-cover loss, 2001&ndash;2022</h3>
+                <p>Global Forest Watch recorded this tree-cover loss during the period. Tree-cover loss does not always mean permanent deforestation.</p>
+            </div>
+            <div class="stat reveal reveal-d4">
+                <span class="stat-num" data-to="30" data-suffix="%">0%</span>
+                <h3>is the 2030 conservation goal</h3>
+                <p>The UN biodiversity framework calls for effectively conserving at least 30% of terrestrial and inland-water areas, and 30% of coastal and marine areas, by 2030. This is not a forest-cover target.</p>
+            </div>
+        </div>
+
+        <p class="stat-sources">
+            The latest official forest-cover estimate verified for this section is from 2022. Newer satellite data reports primary-forest loss through 2025; the separate tree-cover-loss figure shown here ends in 2022.
+            Sources: <a href="https://climate.gov.ph/news/851" target="_blank" rel="noopener">Climate Change Commission</a> (2022 Philippine Forestry Statistics and earlier Global Forest Watch data),
+            <a href="https://www.globalforestwatch.org/dashboards/country/PHL/" target="_blank" rel="noopener">Global Forest Watch</a> (2025 primary-forest-loss data, reported by <a href="https://www.eco-business.com/news/the-philippines-needs-15000-forest-rangers-to-meet-its-conservation-goals-it-only-has-2200/" target="_blank" rel="noopener">Eco-Business in 2026</a>) and
+            <a href="https://www.cbd.int/gbf/targets/3/" target="_blank" rel="noopener">Convention on Biological Diversity, Target 3</a>.
+        </p>
+
+        <!-- the five words, now part of this section rather than one of their own -->
+        <div class="roots">
+        <div class="roots-stage">
+            <div class="roots-head reveal">
+                <h2>Five words this project grows from</h2>
+                <p>Each one does a different job in the record that follows.</p>
+            </div>
+            <div class="roots-track" id="rootsTrack">
+                <div class="root-card" data-word="Ugat">
+                    <span class="root-glyph" aria-hidden="true">ᜂᜄᜆ᜔</span>
+                    <div class="root-copy">
+                        <h3>Ugat</h3>
+                        <span class="root-gloss">root</span>
+                        <p>Every record starts underground, where no one is watching.</p>
+                    </div>
+                </div>
+                <div class="root-card" data-word="Sibol">
+                    <span class="root-glyph" aria-hidden="true">ᜐᜒᜊᜓᜎ᜔</span>
+                    <div class="root-copy">
+                        <h3>Sibol</h3>
+                        <span class="root-gloss">to sprout</span>
+                        <p>The first photo in the journal, taken the moment it decided to grow.</p>
+                    </div>
+                </div>
+                <div class="root-card" data-word="Lago">
+                    <span class="root-glyph" aria-hidden="true">ᜎᜄᜓ</span>
+                    <div class="root-copy">
+                        <h3>Lago</h3>
+                        <span class="root-gloss">to flourish</span>
+                        <p>Months of small, steady changes, finally adding up.</p>
+                    </div>
+                </div>
+                <div class="root-card" data-word="Kalinga">
+                    <span class="root-glyph" aria-hidden="true">ᜃᜎᜒᜈ᜔ᜄ</span>
+                    <div class="root-copy">
+                        <h3>Kalinga</h3>
+                        <span class="root-gloss">to nurture</span>
+                        <p>Someone checked on it today. That is the whole project.</p>
+                    </div>
+                </div>
+                <div class="root-card" data-word="Bayanihan">
+                    <span class="root-glyph" aria-hidden="true">ᜊᜌᜈᜒᜑᜈ᜔</span>
+                    <div class="root-copy">
+                        <h3>Bayanihan</h3>
+                        <span class="root-gloss">shared effort</span>
+                        <p>A record kept by more than one pair of hands, for more than one person.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
     </section>
 
     <!-- ========== ABOUT US SECTION ========== -->
     <section id="aboutUs">
-        <h1>About Us</h1>
-        <p>Learn more about our organization and our mission to promote environmental awareness.</p>
+        <div class="about-head">
+            <span class="eyebrow">Our story</span>
+            <h1>ABOUT US</h1>
+            <div class="about-sub"><span class="dot-line"></span><p>Discover the purpose behind this journey</p><span class="dot-line right"></span></div>
+        </div>
+
+        <div class="about-top">
+            <div class="about-card reveal">
+                <h2>The reason<br>behind the project</h2>
+                <p>This project was created to document the journey of a sapling as it grows and develops over time. It provides a simple and organized way to preserve its progress and observe the changes that occur throughout its growth.</p>
+            </div>
+            <img class="about-photo reveal reveal-d2" data-parallax="0.08" src="img/aboutus1-optimized.jpg" alt="Hands holding a young sapling" loading="lazy" decoding="async">
+            <div class="about-card reveal reveal-d3">
+                <h2>What is being<br>documented</h2>
+                <p>The project records the sapling's monthly growth, physical changes, condition, and overall development. Photos, observations, and other progress details are included to create a clear record of its journey.</p>
+            </div>
+        </div>
+
+        <div class="about-band"><div class="about-band-inner">
+            <div class="about-card mvg reveal tilt">
+                <h2>Vision</h2>
+                <p>To see the sapling grow into a healthy and strong tree that contributes to a greener and more sustainable environment.</p>
+            </div>
+            <div class="about-card mvg mid reveal reveal-d2 tilt">
+                <h2>Mission</h2>
+                <p>To provide proper care for the sapling while maintaining clear and consistent documentation of its growth and development.</p>
+            </div>
+            <div class="about-card mvg reveal reveal-d3 tilt">
+                <h2>Goals</h2>
+                <ul>
+                    <li>Monitor the sapling's growth and condition regularly.</li>
+                    <li>Record its development through photos and observations.</li>
+                    <li>Provide consistent care and maintenance.</li>
+                    <li>Document its journey from a young sapling to a mature tree.</li>
+                </ul>
+            </div>
+        </div></div>
     </section>
 
     <!-- ========== PROFILES SECTION ========== -->
     <section id="profiles">
-        <h1>Profiles</h1>
-        <p>Select a profile to view more information.</p>
+        <div class="about-head">
+            <h1 class="about-title">CREATOR</h1>
+            <div class="about-sub"><span class="dot-line"></span><p>Select a profile to view their information.</p><span class="dot-line right"></span></div>
+        </div>
 
-        <!-- Box that holds the two profile cards -->
         <div class="profile-list">
+            <div class="pcard reveal tilt">
+                <div class="pcard-banner banner-1"></div>
+                <img class="pcard-avatar" src="img/pfpash-optimized.jpg" alt="Ashler Rein A. Pagas" loading="lazy" decoding="async">
+                <h2>Ashler Rein A. Pagas</h2>
+                <span class="pcard-email">noxrex10@gmail.com</span>
+                <img class="pcard-leaf" src="img/prfleaf.png" alt="" loading="lazy" decoding="async">
+                <a class="pcard-btn" href="p2/profile2.html">View profile</a>
+            </div>
+            <div class="pcard reveal reveal-d2 tilt">
+                <div class="pcard-banner banner-2"></div>
+                <img class="pcard-avatar" src="img/pfpjuz.jpg" alt="Marlon Juzther L. Belina" loading="lazy" decoding="async">
+                <h2>Marlon Juzther L. Belina</h2>
+                <span class="pcard-email">juztherbelina@gmail.com</span>
+                <img class="pcard-leaf" src="img/prfleaf.png" alt="" loading="lazy" decoding="async">
+                <a class="pcard-btn" href="p1/profile1.html">View profile</a>
+            </div>
+        </div>
 
-            <!-- PROFILE 1 (click to open p1/profile1.html) -->
-            <a class="profile-card" href="p1/profile1.html">
-                <!-- Initials circle. To use a real photo, delete this div and use:
-                     <img class="profile-photo" src="img/person1.jpg" alt="Marlon"> -->
-                <div class="profile-photo">M</div>
-                <h2>Marlon</h2>
-            </a>
+        <!-- Shown only when signed in (see js/firebase-app.js renderMyProfiles).
+             Up to 4 of the signed-in user's own tree records, plus a "+" tile
+             to add another while under that cap. -->
+        <div class="about-head my-profiles-head" id="myProfilesHead" hidden>
+            <h1 class="about-title">YOUR PROFILE</h1>
+            <div class="about-sub"><span class="dot-line"></span><p>Select a profile to view their information.</p><span class="dot-line right"></span></div>
+        </div>
+        <div class="profile-list profile-list-sm" id="myProfileList" hidden></div>
 
-            <!-- PROFILE 2 (click to open p2/profile2.html) -->
-            <a class="profile-card" href="p2/profile2.html">
-                <div class="profile-photo">A</div>
-                <h2>Ashler</h2>
-            </a>
-
+        <div class="profiles-discover">
+            <a class="hero-btn-ghost" href="#gallery"><span>Discover more</span></a>
         </div>
     </section>
 
     <!-- ========== GALLERY SECTION ========== -->
     <section id="gallery">
-        <h1>Gallery</h1>
-        <p>Explore the stories of various trees and their unique journeys.</p>
+        <div class="about-head">
+            <span class="eyebrow">The journey so far</span>
+            <h1 class="about-title">GALLERY</h1>
+            <div class="about-sub"><span class="dot-line"></span><p>A collection of moments from our journey</p><span class="dot-line right"></span></div>
+        </div>
+
+        <!-- Three photos at a time: one resting flat in the middle, one angled
+             back on each side, stepping along every few seconds. Built by the
+             script at the end of this file. -->
+        <div class="flow" id="galleryFlow">
+            <div class="flow-stage" id="flowStage"></div>
+            <div class="flow-controls">
+                <button class="flow-btn" id="flowPrev" type="button" aria-label="Previous photo">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <div class="flow-dots" id="flowDots"></div>
+                <button class="flow-btn" id="flowNext" type="button" aria-label="Next photo">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="members reveal">
+            <span class="members-num" id="memberCount">0</span>
+            <p class="members-label">members sharing their story</p>
+        </div>
     </section>
 
-</body>
+    <!-- ========== FOOTER ========== -->
+    <!-- ========== FAQ ========== -->
+    <section id="faq">
+        <div class="about-head">
+            <span class="eyebrow">Questions</span>
+            <h1 class="about-title">COMMON QUESTIONS</h1>
+            <div class="about-sub"><span class="dot-line"></span><p>What this project is, and what it is not</p><span class="dot-line right"></span></div>
+        </div>
 
+        <div class="faq-list reveal">
+            <details class="faq-item">
+                <summary>What exactly is Lilim Banwa?<span class="faq-mark" aria-hidden="true"></span></summary>
+                <div class="faq-body"><p>A record of one sapling, kept month by month. Photos, measurements and short written observations are gathered in one place instead of being scattered across phones and folders, so the change over time is actually visible.</p></div>
+            </details>
+            <details class="faq-item">
+                <summary>Where is the tree planted?<span class="faq-mark" aria-hidden="true"></span></summary>
+                <div class="faq-body"><p>In Mindoro. The location was chosen because it is home &mdash; the environment the people keeping this record already live in and know, rather than a site picked only to satisfy a requirement.</p></div>
+            </details>
+            <details class="faq-item">
+                <summary>Why does the name switch between Filipino and English?<span class="faq-mark" aria-hidden="true"></span></summary>
+                <div class="faq-body"><p><em>Lilim Banwa</em> means shelter of the homeland. The heading moves between <em>Mula sa ugat, tungo sa lilim</em> and <em>From the roots, to a shade</em> because the project is rooted in both languages, and the Baybayin beside the name is the older script for the same words.</p></div>
+            </details>
+            <details class="faq-item">
+                <summary>How does this connect to Science, Technology and Society?<span class="faq-mark" aria-hidden="true"></span></summary>
+                <div class="faq-body"><p>Science explains how the tree grows and what it needs. Technology is how the growth gets documented and shared. Society is the part that benefits &mdash; shade, air, habitat, and the livelihoods tied to forests. One sapling is small, but it sits at the point where those three meet.</p></div>
+            </details>
+            <details class="faq-item">
+                <summary>Is a single tree actually significant?<span class="faq-mark" aria-hidden="true"></span></summary>
+                <div class="faq-body"><p>On its own, barely. The latest official forest-cover figure verified here is 7.22 million hectares (24.07%) in 2022. Newer satellite data reports 200,000 hectares of primary-forest loss from 2002 to 2025; these are different measures. The separate global 30×30 goal aims to effectively conserve at least 30% of terrestrial and inland-water areas, and 30% of coastal and marine areas; it is not a forest-cover target. This journal cannot solve forest loss, but it can document one small act of care.</p></div>
+            </details>
+            <details class="faq-item">
+                <summary>Can I follow the progress?<span class="faq-mark" aria-hidden="true"></span></summary>
+                <div class="faq-body"><p>Yes. Each person keeping the record has a profile page with their own monthly entries, and the gallery collects the photographs as they are taken.</p></div>
+            </details>
+        </div>
+    </section>
+
+    <!-- ========== CLOSING CTA ========== -->
+    <section id="closing">
+        <div class="closing-row">
+            <div class="closing-tree" id="closingTree">
+                <span class="eyebrow">Support the project</span>
+                <div class="ctree-scene">
+                    <div class="ctree-tree-layer">
+                        <img class="ctree-illustration" src="img/support-tree-default.png" alt="" aria-hidden="true" width="341" height="465">
+                    </div>
+                    <div class="ctree-transition-layer" aria-hidden="true">
+                        <video class="ctree-transition-video" id="ctreeQrTransition" preload="auto" muted playsinline>
+                            <source src="mp4/qrIn.mp4" type="video/mp4">
+                        </video>
+                        <video class="ctree-transition-video" id="ctreeQrOutTransition" preload="auto" muted playsinline hidden>
+                            <source src="mp4/qrOut.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="ctree-qr-layer" hidden>
+                        <img data-payment-qr="quickpay" src="img/qrScan.png" alt="QuickPay QR code to support this project" width="770" height="770">
+                        <img data-payment-qr="instapay" src="img/qrInstaPay.png" alt="InstaPay QR code to support this project" width="770" height="770" hidden>
+                    </div>
+                </div>
+                <p class="ctree-caption" id="ctreeCaption">Tap Scan QR to show your QuickPay code.</p>
+
+                <p class="ctree-payment-label">Choose a payment method</p>
+                <div class="ctree-payment-options" role="group" aria-label="Choose a payment method">
+                    <button class="ctree-payment-option" type="button" data-payment="quickpay" aria-pressed="true">QuickPay</button>
+                    <button class="ctree-payment-option" type="button" data-payment="instapay" aria-pressed="false">InstaPay</button>
+                </div>
+                <button type="button" class="ctree-scan-btn" id="ctreeScanBtn" aria-expanded="false">Scan QR</button>
+            </div>
+
+        <div class="closing-inner reveal">
+            <h2>Growth is slow, and that is the point.</h2>
+            <p>Nothing here happens quickly. The record is kept anyway &mdash; month after month, so that a year from now there is proof the tree was tended and not just planted.</p>
+
+            <p class="closing-invite">Planted something of your own? Keep its record here, beside ours &mdash; and in a year you will have the same proof.</p>
+
+            <div class="closing-actions">
+                <a class="hero-btn-ghost" href="#profiles"><span>See the profiles</span></a>
+                <a class="hero-btn-ghost" href="#gallery"><span>Browse the gallery</span></a>
+                <button class="hero-btn" id="joinBtn" type="button">
+                    <svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.2-5.1l-6.5-5.5C29.6 35 26.9 36 24 36c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.7l6.5 5.5C41.3 36 44 30.5 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+                    <span>Start your own record</span>
+                </button>
+            </div>
+
+            <p class="closing-note" id="joinNote">Free, and it takes one tap with Google. Your first entry can be a single photo.</p>
+        </div>
+        </div>
+    </section>
+
+    <script>
+        /* ---------- support tree: idle image, QR in/out transitions, payment QR ---------- */
+        (function () {
+            const tree = document.getElementById('closingTree');
+            const caption = document.getElementById('ctreeCaption');
+            const scanBtn = document.getElementById('ctreeScanBtn');
+            const qrTransition = document.getElementById('ctreeQrTransition');
+            const qrOutTransition = document.getElementById('ctreeQrOutTransition');
+            const qrLayer = document.querySelector('.ctree-qr-layer');
+            const qrImages = {
+                quickpay: qrLayer && qrLayer.querySelector('[data-payment-qr="quickpay"]'),
+                instapay: qrLayer && qrLayer.querySelector('[data-payment-qr="instapay"]')
+            };
+            const paymentButtons = Array.from(document.querySelectorAll('.ctree-payment-option'));
+            let selectedPayment = 'quickpay';
+            if (!tree || !caption || !scanBtn || !qrTransition || !qrOutTransition || !qrLayer || !qrImages.quickpay || !qrImages.instapay || !paymentButtons.length) return;
+
+            function paymentName() {
+                return selectedPayment === 'quickpay' ? 'QuickPay' : 'InstaPay';
+            }
+
+            function idleInstruction() {
+                return selectedPayment === 'instapay'
+                    ? 'Scan this InstaPay QR with any QR scanner.'
+                    : 'Tap Scan QR to show your QuickPay code.';
+            }
+
+            function qrInstruction() {
+                return `Scan this ${paymentName()} QR with any QR scanner.`;
+            }
+
+            function updatePaymentQr() {
+                Object.entries(qrImages).forEach(([method, image]) => {
+                    image.hidden = method !== selectedPayment;
+                });
+                paymentButtons.forEach(button => {
+                    button.setAttribute('aria-pressed', String(button.dataset.payment === selectedPayment));
+                });
+            }
+
+            function setPaymentOptionsDisabled(disabled) {
+                paymentButtons.forEach(button => {
+                    button.disabled = disabled;
+                });
+            }
+
+            function showTree() {
+                if (!tree.classList.contains('is-returning')) return;
+                tree.classList.remove('is-transitioning', 'is-revealed', 'is-returning', 'is-instant-qr');
+                tree.classList.add('is-return-complete');
+                qrLayer.hidden = true;
+                scanBtn.setAttribute('aria-expanded', 'false');
+                caption.textContent = idleInstruction();
+                scanBtn.textContent = 'Scan QR';
+                scanBtn.hidden = false;
+                scanBtn.disabled = false;
+                setPaymentOptionsDisabled(false);
+                qrTransition.pause();
+                qrTransition.hidden = true;
+                qrTransition.currentTime = 0;
+                qrOutTransition.pause();
+                qrOutTransition.hidden = true;
+                qrOutTransition.currentTime = 0;
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => tree.classList.remove('is-return-complete'));
+                });
+            }
+
+            function showQr() {
+                if (!tree.classList.contains('is-transitioning') || tree.classList.contains('is-returning')) return;
+                tree.classList.remove('is-transitioning');
+                tree.classList.add('is-revealed');
+                scanBtn.hidden = false;
+                qrLayer.hidden = false;
+                qrTransition.hidden = true;
+                qrOutTransition.hidden = true;
+                caption.textContent = qrInstruction();
+                scanBtn.textContent = 'Back to tree';
+                scanBtn.disabled = false;
+                setPaymentOptionsDisabled(false);
+            }
+
+            async function playQrTransition() {
+                if (tree.classList.contains('is-transitioning') || selectedPayment !== 'quickpay') return;
+
+                tree.classList.remove('is-revealed', 'is-instant-qr');
+                tree.classList.add('is-transitioning');
+                scanBtn.hidden = false;
+                qrLayer.hidden = true;
+                qrTransition.hidden = false;
+                qrOutTransition.hidden = true;
+                scanBtn.setAttribute('aria-expanded', 'true');
+                caption.textContent = `Preparing ${paymentName()} QR...`;
+                scanBtn.textContent = 'Please wait';
+                scanBtn.disabled = true;
+                setPaymentOptionsDisabled(true);
+                try {
+                    await qrImages[selectedPayment].decode();
+                    qrTransition.currentTime = 0;
+                    await qrTransition.play();
+                } catch (error) {
+                    console.error(`Unable to prepare the ${paymentName()} QR transition.`, error);
+                    tree.classList.remove('is-transitioning');
+                    scanBtn.setAttribute('aria-expanded', 'false');
+                    caption.textContent = `${paymentName()} QR failed. Try again.`;
+                    scanBtn.textContent = 'Retry QR';
+                    scanBtn.disabled = false;
+                    setPaymentOptionsDisabled(false);
+                }
+            }
+
+            async function selectPayment(method) {
+                if (!Object.prototype.hasOwnProperty.call(qrImages, method) || method === selectedPayment || scanBtn.disabled) return;
+
+                const previousPayment = selectedPayment;
+                const nextQr = qrImages[method];
+                const isRevealed = tree.classList.contains('is-revealed');
+                scanBtn.disabled = true;
+                setPaymentOptionsDisabled(true);
+                try {
+                    await nextQr.decode();
+                    selectedPayment = method;
+                    updatePaymentQr();
+                    if (method === 'instapay') {
+                        qrTransition.pause();
+                        qrTransition.hidden = true;
+                        qrTransition.currentTime = 0;
+                        qrOutTransition.pause();
+                        qrOutTransition.hidden = true;
+                        qrOutTransition.currentTime = 0;
+                        tree.classList.remove('is-transitioning', 'is-returning', 'is-return-complete');
+                        tree.classList.add('is-revealed', 'is-instant-qr');
+                        qrLayer.hidden = false;
+                        scanBtn.hidden = true;
+                        scanBtn.setAttribute('aria-expanded', 'true');
+                        caption.textContent = qrInstruction();
+                    } else if (isRevealed && previousPayment === 'instapay') {
+                        await playTreeTransition();
+                    } else if (isRevealed) {
+                        tree.classList.remove('is-instant-qr');
+                        caption.textContent = qrInstruction();
+                    } else {
+                        tree.classList.remove('is-instant-qr');
+                        qrLayer.hidden = true;
+                        scanBtn.hidden = false;
+                        scanBtn.setAttribute('aria-expanded', 'false');
+                        scanBtn.textContent = 'Scan QR';
+                        caption.textContent = idleInstruction();
+                    }
+                } catch (error) {
+                    console.error(`Unable to load the ${method === 'quickpay' ? 'QuickPay' : 'InstaPay'} QR.`, error);
+                    caption.textContent = 'Payment QR failed. Try again.';
+                } finally {
+                    if (!tree.classList.contains('is-transitioning')) {
+                        scanBtn.disabled = false;
+                        setPaymentOptionsDisabled(false);
+                    }
+                }
+            }
+
+            async function playTreeTransition() {
+                if (!tree.classList.contains('is-revealed')) return;
+
+                tree.classList.remove('is-instant-qr');
+                qrTransition.pause();
+                qrTransition.hidden = true;
+                qrTransition.currentTime = 0;
+                qrLayer.hidden = true;
+                qrOutTransition.hidden = false;
+                qrOutTransition.currentTime = 0;
+                scanBtn.setAttribute('aria-expanded', 'true');
+                caption.textContent = 'Returning to tree...';
+                scanBtn.textContent = 'Please wait';
+                scanBtn.disabled = true;
+                setPaymentOptionsDisabled(true);
+
+                try {
+                    const playback = qrOutTransition.play();
+                    tree.classList.remove('is-revealed');
+                    tree.classList.add('is-transitioning', 'is-returning');
+                    await playback;
+                } catch (error) {
+                    console.error('Unable to play the payment QR return transition.', error);
+                    qrOutTransition.pause();
+                    qrOutTransition.currentTime = 0;
+                    qrOutTransition.hidden = true;
+                    tree.classList.remove('is-transitioning', 'is-returning');
+                    tree.classList.add('is-revealed');
+                    qrLayer.hidden = false;
+                    scanBtn.hidden = false;
+                    caption.textContent = 'Could not return. Try again.';
+                    scanBtn.textContent = 'Retry tree';
+                    scanBtn.disabled = false;
+                    setPaymentOptionsDisabled(false);
+                }
+            }
+
+            qrTransition.addEventListener('ended', showQr);
+            qrOutTransition.addEventListener('ended', showTree);
+            paymentButtons.forEach(button => {
+                button.addEventListener('click', () => selectPayment(button.dataset.payment));
+            });
+            scanBtn.addEventListener('click', () => {
+                if (tree.classList.contains('is-revealed')) {
+                    playTreeTransition();
+                } else {
+                    playQrTransition();
+                }
+            });
+        })();
+    </script>
+
+    <footer class="footer">
+        <img class="footer-leaf left" src="img/ftrL.png" alt="" loading="lazy" decoding="async">
+        <img class="footer-leaf right" src="img/ftrR.png" alt="" loading="lazy" decoding="async">
+
+        <div class="footer-cols">
+            <div class="footer-col">
+                <h3>Creators:</h3>
+                <p>Ashler A. Pagas</p>
+                <p>Juzther L. Belina</p>
+                <h3 class="gap">Design:</h3>
+                <p>Canva</p>
+            </div>
+            <div class="footer-col">
+                <h3>Development:</h3>
+                <p>Cursor</p>
+                <p>GitHub</p>
+                <p>Git</p>
+                <p>Visual Code</p>
+            </div>
+            <div class="footer-col">
+                <h3>Data &amp; Media:</h3>
+                <p>Cloudinary</p>
+                <p>Firebase</p>
+            </div>
+            <div class="footer-col footer-brand">
+                <h3>
+                    <img class="brand-mark" src="img/LilimBanwaLogo.png" alt="" loading="lazy" decoding="async">
+                    Lilim Banwa
+                </h3>
+                <p class="footer-tagline">ᜎᜒᜋ᜔ ᜊᜈ᜔ᜏ, shelter of the homeland</p>
+            </div>
+        </div>
+
+        <div class="footer-line"></div>
+
+        <div class="footer-icons">
+                <img src="img/ftrvscode.png" alt="Visual Studio Code" loading="lazy" decoding="async">
+                <img src="img/ftrgithub.png" alt="GitHub" loading="lazy" decoding="async">
+                <img src="img/ftrcloudinary.png" alt="Cloudinary" loading="lazy" decoding="async">
+                <img src="img/ftrcursor.png" alt="Cursor" loading="lazy" decoding="async">
+                <img src="img/ftrgit.png" alt="Git" loading="lazy" decoding="async">
+                <img src="img/ftrfirebase.png" alt="Firebase" loading="lazy" decoding="async">
+                <img src="img/ftrcanva.png" alt="Canva" loading="lazy" decoding="async">
+        </div>
+    </footer>
+
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" type="button" aria-label="Close image">&times;</button>
+        <img src="" alt="Gallery photo enlarged">
+    </div>
+
+    <script>
+    // Shared capability flags, reused by several of the effects below
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pointerFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    // Play the dark hero intro once per tab: a refresh of a page already
+    // visited this session should land settled, not replay the whole curtain.
+    const heroIntroPlayed = sessionStorage.getItem('lilimHeroIntroPlayed') === '1';
+
+    // Keep the page locked while assets load, then fade the click shield as the
+    // dark hero intro starts. Skipped entirely on a same-session refresh.
+    const preloader = document.getElementById('preloader');
+    if (heroIntroPlayed) {
+        preloader.remove();
+    } else {
+        document.body.style.overflow = 'hidden';
+        document.body.inert = true;
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                preloader.classList.add('is-done');
+                setTimeout(() => preloader.remove(), 700);
+            }, 300);
+        });
+    }
+
+    const heroImg = document.querySelector('.hero img');
+    const heroOverlay = document.querySelector('.hero-overlay');
+    const heroSpacer = document.querySelector('.hero-spacer');
+    const navbar = document.querySelector('.navbar');
+    const navToggle = document.querySelector('.nav-toggle');
+    const mainNavigation = document.querySelector('.nav-links');
+    document.querySelector('.logo-links a').addEventListener('click', event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        window.location.reload();
+    });
+    navToggle.addEventListener('click', () => {
+        const isOpen = navToggle.getAttribute('aria-expanded') === 'true';
+        navToggle.setAttribute('aria-expanded', String(!isOpen));
+        navToggle.setAttribute('aria-label', isOpen ? 'Open navigation menu' : 'Close navigation menu');
+        document.querySelector('.navbar').classList.toggle('menu-open', !isOpen);
+    });
+    mainNavigation.addEventListener('click', event => {
+        if (event.target.closest('a')) {
+            navToggle.setAttribute('aria-expanded', 'false');
+            navToggle.setAttribute('aria-label', 'Open navigation menu');
+            document.querySelector('.navbar').classList.remove('menu-open');
+        }
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            navToggle.setAttribute('aria-expanded', 'false');
+            navToggle.setAttribute('aria-label', 'Open navigation menu');
+            document.querySelector('.navbar').classList.remove('menu-open');
+        }
+    });
+
+    function updateZoom() {
+        const spacerHeight = heroSpacer.offsetHeight;
+        const scrollY = window.scrollY;
+
+        let progress = scrollY / spacerHeight;
+        progress = Math.min(Math.max(progress, 0), 1);
+
+        // Zoom from 1 to 1.3
+        const scale = 1 + (progress * 0.3);
+        heroImg.style.transform = `scale(${scale})`;
+
+        // Fade to dark from the resting scrim (0.4) up to 0.85 opacity
+        heroOverlay.style.opacity = 0.4 + (progress * 0.45);
+    }
+
+    // ---------- Navbar theme: light text over the hero, dark text once the
+    // page behind the fixed navbar is no longer the hero photo. heroSpacer's
+    // height IS the scroll distance of the pinned hero effect above, so the
+    // moment scrollY reaches it is the exact moment the next section's own
+    // background takes over behind the navbar - not a guessed pixel value. ----------
+    function updateNavbarTheme() {
+        const pastHero = window.scrollY >= heroSpacer.offsetHeight - 2;
+        navbar.classList.toggle('is-light', pastHero);
+    }
+
+    window.addEventListener('load', updateZoom);
+    window.addEventListener('load', updateNavbarTheme);
+
+    window.addEventListener('load', () => {
+        if (location.hash) {
+            const target = document.querySelector(location.hash);
+            if (target) target.scrollIntoView({ behavior: 'instant' });
+        }
+        document.documentElement.classList.remove('jump');
+        updateZoom();
+        const heroText = document.querySelector('.hero-text');
+        const finalHeroButton = document.querySelector('.hero-btn-quiet');
+
+        if (heroIntroPlayed) {
+            // Already played this tab: jump straight to the settled state, no curtain,
+            // no staggered fades/fills, no body lock.
+            document.documentElement.classList.add('no-intro-anim');
+            document.documentElement.classList.add('page-in');
+            document.documentElement.classList.remove('hero-pending', 'hero-loading');
+            document.body.inert = false;
+            document.body.style.overflow = '';
+            heroText.classList.add('hero-in');
+            startHeadlineFlip();
+            requestAnimationFrame(() => document.documentElement.classList.remove('no-intro-anim'));
+            return;
+        }
+
+        sessionStorage.setItem('lilimHeroIntroPlayed', '1');
+        window.setTimeout(() => {
+            document.documentElement.classList.add('page-in');
+            document.documentElement.classList.remove('hero-pending');
+            function finishHeroLoading() {
+                document.documentElement.classList.remove('hero-loading');
+                document.body.inert = false;
+                document.body.style.overflow = '';
+            }
+            if (finalHeroButton && !reduceMotion) {
+                document.body.inert = true;
+                function onFinalButtonFill(event) {
+                    if (event.target !== finalHeroButton || event.animationName !== 'heroFill') return;
+                    finalHeroButton.removeEventListener('animationend', onFinalButtonFill);
+                    finishHeroLoading();
+                }
+                finalHeroButton.addEventListener('animationend', onFinalButtonFill);
+            }
+            heroText.classList.add('hero-in');
+            if (!finalHeroButton || reduceMotion) finishHeroLoading();
+            startHeadlineFlip();
+        }, 600);
+    });
+
+    // ---------- Hero headline: flips between Filipino and English every 5s ----------
+    const heroHeading = document.querySelector('.hero-text h1');
+    const heroLines = heroHeading ? [...heroHeading.querySelectorAll('.t-line')] : [];
+    const headlines = [
+        { lang: 'fil', lines: ['Mula sa ugat', 'tungo sa lilim'] },
+        { lang: 'en',  lines: ['From the roots', 'to a shade'] }
+    ];
+    let headlineIndex = 0;
+    let headlineTimer = null;
+
+    const SWEEP = 380;          // ms for the twist to travel the width of a line
+    const LINE_OFFSET = 260;    // second line follows, so the twist rolls on down the headline
+    const TURN_MS = 900;        // must match .tw's transition in style.css
+    let turnAngle = 0;          // only ever grows: the ribbon never unwinds
+    let twistEndTimer = null;
+
+    // Each wording is built as its own line, so it keeps its natural spacing.
+    function buildFace(cls, text) {
+        const f = document.createElement('span');
+        f.className = 'twist-face ' + cls;
+        [...text].forEach(ch => {
+            const s = document.createElement('span');
+            s.className = 'tw';
+            s.textContent = ch === ' ' ? '\u00A0' : ch;
+            f.appendChild(s);
+        });
+        return f;
+    }
+
+    function buildLine(line, frontText, backText) {
+        line.textContent = '';
+        line.setAttribute('aria-hidden', 'true');   // the h1's aria-label carries the wording
+        line.appendChild(buildFace('twist-front', frontText));
+        line.appendChild(buildFace('twist-back', backText));
+    }
+
+    // Bake the sweep into each letter's transition-delay, left edge first, so
+    // the browser schedules the whole wave itself: one property change per
+    // flip instead of a timer per letter.
+    function setSweepDelays() {
+        heroLines.forEach((line, li) => {
+            const width = line.offsetWidth || 1;
+            const frontLetterCount = line.querySelectorAll('.twist-front .tw').length;
+            const priorLetterCount = heroLines.slice(0, li).reduce(
+                (count, priorLine) => count + priorLine.querySelectorAll('.twist-front .tw').length,
+                0
+            );
+            [...line.querySelectorAll('.tw')].forEach((s, index) => {
+                const centre = s.offsetLeft + s.offsetWidth / 2;
+                const delay = Math.round(li * LINE_OFFSET + (centre / width) * SWEEP) + 'ms';
+                s.style.transitionDelay = delay;
+                s.style.animationDelay = delay;
+                const letterIndex = index % frontLetterCount;
+                s.style.setProperty('--load-delay', (priorLetterCount + letterIndex) * 100 + 'ms');
+            });
+        });
+    }
+
+    function flipHeadline() {
+        headlineIndex = (headlineIndex + 1) % headlines.length;
+        const next = headlines[headlineIndex];
+        turnAngle += 180;                                           // same direction, every time
+        heroHeading.style.setProperty('--turn', turnAngle + 'deg'); // one change drives every letter
+        heroHeading.classList.add('is-twisting');
+        clearTimeout(twistEndTimer);
+        twistEndTimer = setTimeout(() => heroHeading.classList.remove('is-twisting'),
+                                   LINE_OFFSET + SWEEP + TURN_MS + 60);
+        heroHeading.lang = next.lang;
+        heroHeading.setAttribute('aria-label', next.lines.join(' '));
+    }
+
+    if (heroLines.length) {
+        heroLines.forEach((line, i) => buildLine(line, headlines[0].lines[i], headlines[1].lines[i]));
+        setSweepDelays();
+        heroHeading.lang = headlines[0].lang;
+        heroHeading.setAttribute('aria-label', headlines[0].lines.join(' '));
+        let sweepResizeTimer = null;
+        window.addEventListener('resize', () => {     // letter positions move, so the sweep must follow
+            clearTimeout(sweepResizeTimer);
+            sweepResizeTimer = setTimeout(setSweepDelays, 150);
+        });
+    }
+
+    function startHeadlineFlip() {
+        // reduced motion keeps the headline still, on the Filipino original
+        if (reduceMotion || !heroLines.length || headlineTimer || document.body.classList.contains('video-mode') || document.body.classList.contains('video-returning')) return;
+        headlineTimer = setInterval(flipHeadline, 5000);
+    }
+    function stopHeadlineFlip() {
+        clearInterval(headlineTimer);
+        headlineTimer = null;
+    }
+    // no point animating a tab nobody is looking at
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopHeadlineFlip();
+        else if (document.querySelector('.hero-text').classList.contains('hero-in')) startHeadlineFlip();
+    });
+
+    // ---------- Sourced figures: count up once, when first scrolled into view ----------
+    const statNums = document.querySelectorAll('.stat-num');
+    if (statNums.length) {
+        function runCount(el) {
+            const to = parseFloat(el.dataset.to);
+            const dec = parseInt(el.dataset.dec || '0', 10);
+            const suffix = el.dataset.suffix || '';
+            if (reduceMotion || !Number.isFinite(to)) {
+                el.textContent = to.toFixed(dec) + suffix;
+                return;
+            }
+            const duration = 1400;
+            const start = performance.now();
+            const ease = t => 1 - Math.pow(1 - t, 3);
+            function step(now) {
+                const t = Math.min((now - start) / duration, 1);
+                el.textContent = (to * ease(t)).toFixed(dec) + suffix;
+                if (t < 1) requestAnimationFrame(step);
+                else el.textContent = to.toFixed(dec) + suffix;   // land exactly on the real figure
+            }
+            requestAnimationFrame(step);
+        }
+
+        const statObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                runCount(entry.target);
+                statObserver.unobserve(entry.target);   // count once, not on every pass
+            });
+        }, { threshold: 0.4 });
+        statNums.forEach(el => statObserver.observe(el));
+    }
+
+    // ---------- FAQ: only one answer open at a time ----------
+    const faqItems = [...document.querySelectorAll('.faq-item')];
+    faqItems.forEach(item => {
+        item.addEventListener('toggle', () => {
+            if (!item.open) return;
+            faqItems.forEach(other => { if (other !== item) other.open = false; });
+        });
+    });
+
+    // ---------- Scroll progress bar ----------
+    const scrollProgress = document.querySelector('.scroll-progress');
+    function updateScrollProgress() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        scrollProgress.style.transform = 'scaleX(' + pct / 100 + ')';
+    }
+    window.addEventListener('load', updateScrollProgress);
+
+    // ---------- Scroll reveal: fade/slide each tagged element in once, the first time it's scrolled into view ----------
+    const revealEls = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    // ---------- Subtle parallax on elements tagged with data-parallax="<speed>" ----------
+    const parallaxEls = document.querySelectorAll('[data-parallax]');
+    function updateParallax() {
+        const updates = [...parallaxEls].map(el => {
+            const speed = parseFloat(el.dataset.parallax) || 0.1;
+            const rect = el.getBoundingClientRect();
+            const offset = (rect.top - window.innerHeight / 2) * speed;
+            return { el: el, offset: offset };
+        });
+        updates.forEach(update => { update.el.style.transform = `translateY(${update.offset}px)`; });
+    }
+    if (!reduceMotion && parallaxEls.length) {
+        window.addEventListener('load', updateParallax);
+    }
+
+    let scrollEffectsFrame = 0;
+    function scheduleScrollEffects() {
+        if (scrollEffectsFrame) return;
+        scrollEffectsFrame = window.requestAnimationFrame(() => {
+            scrollEffectsFrame = 0;
+            updateZoom();
+            updateNavbarTheme();
+            updateScrollProgress();
+            if (!reduceMotion) updateParallax();
+        });
+    }
+    window.addEventListener('scroll', scheduleScrollEffects, { passive: true });
+    window.addEventListener('resize', scheduleScrollEffects, { passive: true });
+
+    // ---------- Gallery lightbox: click a photo to see it bigger ----------
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = lightbox.querySelector('img');
+    const lightboxClose = lightbox.querySelector('.lightbox-close');
+    document.querySelectorAll('.g-zoom').forEach(img => {
+        img.addEventListener('click', () => {
+            lightboxImg.src = img.src;
+            lightboxImg.alt = img.alt;
+            lightbox.classList.add('is-open');
+        });
+    });
+    function closeLightbox() {
+        lightbox.classList.remove('is-open');
+    }
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', event => {
+        if (event.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeLightbox();
+    });
+
+    // ---------- 3D tilt on hover: profile cards, Vision/Mission/Goals cards, gallery photos ----------
+    // Also tracks the cursor position as --mx/--my (used by the CSS spotlight glow on .tilt::before).
+    if (!reduceMotion && pointerFine) {
+        const maxTilt = 10; // degrees, kept small so it reads as "alive" rather than broken
+        document.querySelectorAll('.tilt').forEach(el => {
+            el.addEventListener('mousemove', event => {
+                const rect = el.getBoundingClientRect();
+                const px = (event.clientX - rect.left) / rect.width;
+                const py = (event.clientY - rect.top) / rect.height;
+                const rotateY = (px - 0.5) * maxTilt * 2;
+                const rotateX = (0.5 - py) * maxTilt * 2;
+                el.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+                el.style.setProperty('--mx', `${px * 100}%`);
+                el.style.setProperty('--my', `${py * 100}%`);
+            });
+            el.addEventListener('mouseleave', () => {
+                el.style.transform = '';
+            });
+        });
+    }
+
+    // ---------- Active nav link: highlights HOME/ABOUT US/PROFILES/GALLERY as you scroll ----------
+    const navAnchors = document.querySelectorAll('.nav-links a');
+    const navSections = ['#context', '#aboutUs', '#profiles', '#gallery']
+        .map(id => document.querySelector(id))
+        .filter(Boolean);
+    const navObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const id = '#' + entry.target.id;
+                navAnchors.forEach(a => a.classList.toggle('active', a.getAttribute('href') === id));
+            }
+        });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    navSections.forEach(section => navObserver.observe(section));
+
+    // ---------- Roots strip: a cinematic scene-reel. An active-card spotlight and a progress
+    // reel both track whichever word is centred, on top of drag-to-scroll and native touch/trackpad scroll ----------
+    // ---------- The five words: one continuous rightward loop ----------
+    // The lane holds the five cards twice over. The animation carries it from
+    // -50% (the start of the second copy) to 0 (the start of the first), and
+    // because the two copies are identical those two positions look the same,
+    // so the loop repeats without a seam. It only ever runs one way.
+    const rootsTrack = document.getElementById('rootsTrack');
+    if (rootsTrack) {
+        const rootCards = Array.from(rootsTrack.querySelectorAll('.root-card'));
+        if (rootCards.length) {
+            const lane = document.createElement('div');
+            lane.className = 'roots-lane';
+            rootCards.forEach(card => lane.appendChild(card));
+            // the second copy is decoration for the loop, not content to re-read
+            rootCards.forEach(card => {
+                const copy = card.cloneNode(true);
+                copy.setAttribute('aria-hidden', 'true');
+                lane.appendChild(copy);
+            });
+            rootsTrack.appendChild(lane);
+
+            // pace is set from the real width, so the words travel at the same
+            // speed whatever the screen size or however many cards there are
+            const PX_PER_SECOND = 55;
+            function setPace() {
+                const oneSet = lane.scrollWidth / 2;
+                if (oneSet > 0) lane.style.animationDuration = (oneSet / PX_PER_SECOND).toFixed(2) + 's';
+            }
+            setPace();
+            let paceTimer = null;
+            window.addEventListener('resize', () => {
+                clearTimeout(paceTimer);
+                paceTimer = setTimeout(setPace, 150);
+            });
+        }
+    }
+
+    // ---------- Magnetic hero button: gently pulled toward the cursor when nearby ----------
+    if (!reduceMotion && pointerFine) {
+        const magnetBtn = document.querySelector('.hero-btn');
+        const magnetRadius = 90;
+        const magnetStrength = 0.35;
+        let pointerPosition = null;
+        let magnetFrame = 0;
+        function updateMagnet() {
+            magnetFrame = 0;
+            if (!pointerPosition) return;
+            const rect = magnetBtn.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const dx = pointerPosition.x - centerX;
+            const dy = pointerPosition.y - centerY;
+            const dist = Math.hypot(dx, dy);
+            if (dist < magnetRadius) {
+                magnetBtn.style.transform = `translate(${dx * magnetStrength}px, ${dy * magnetStrength}px)`;
+            } else {
+                magnetBtn.style.transform = '';
+            }
+        }
+        window.addEventListener('pointermove', event => {
+            pointerPosition = { x: event.clientX, y: event.clientY };
+            if (!magnetFrame) magnetFrame = window.requestAnimationFrame(updateMagnet);
+        }, { passive: true });
+        window.addEventListener('blur', () => {
+            pointerPosition = null;
+            magnetBtn.style.transform = '';
+        });
+    }
+    </script>
+
+    <!-- ========== VIDEO LIGHTBOX (opened by the hero "Watch video" button) ========== -->
+    <div class="video-modal" id="videoModal" hidden>
+        <div class="video-modal-backdrop"></div>
+        <div class="video-modal-inner" role="dialog" aria-modal="true" aria-label="Project video">
+            <button class="video-modal-close" type="button" data-video-close aria-label="Close video">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+            <div class="video-modal-frame" id="videoModalFrame"></div>
+        </div>
+    </div>
+
+    <script>
+    // ---------- HERO VIDEO ----------
+    // Paste your video link here and the "Watch video" button plays it.
+    //   YouTube     ->  'https://www.youtube.com/embed/VIDEO_ID'
+    //   Local file  ->  'mp4/TreeVideo.mov'
+    // Left empty, the button opens a short "coming soon" panel instead.
+    const HERO_VIDEO_URL = 'mp4/TreeVideo.mov';
+
+    (function () {
+        const videoBtn = document.getElementById('heroVideoBtn');
+        const videoModal = document.getElementById('videoModal');
+        const videoFrame = document.getElementById('videoModalFrame');
+        if (!videoBtn || !videoModal || !videoFrame) return;
+        let playbackTimer = null;
+        let returnTimer = null;
+
+        function openVideo() {
+            if (returnTimer !== null) {
+                window.clearTimeout(returnTimer);
+                returnTimer = null;
+            }
+            document.body.classList.remove('video-returning');
+            if (!HERO_VIDEO_URL) {
+                videoFrame.innerHTML = '<p class="video-modal-soon">The project video is on its way. Check back soon.</p>';
+            } else if (/[.](mp4|webm|ogg|mov)([?]|$)/i.test(HERO_VIDEO_URL)) {
+                videoFrame.innerHTML = '<video src="' + HERO_VIDEO_URL + '" playsinline preload="metadata"></video><div class="video-prelude"><span class="video-prelude-spinner" aria-hidden="true"></span><span class="video-prelude-message">Get ready</span><button class="video-prelude-play" type="button" hidden>Play video</button></div>';
+            } else {
+                videoFrame.innerHTML = '<iframe src="' + HERO_VIDEO_URL + '" title="Project video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+            }
+            videoModal.hidden = false;
+            videoModal.classList.add('video-delayed');
+            stopHeadlineFlip();
+            document.body.classList.add('video-mode');
+            document.body.style.overflow = 'hidden';
+            void videoModal.offsetWidth;   // forces a reflow so the fade-in actually runs
+            videoModal.classList.add('is-open');
+            const video = videoFrame.querySelector('video');
+            if (video) {
+                const prelude = videoFrame.querySelector('.video-prelude');
+                const preludeSpinner = videoFrame.querySelector('.video-prelude-spinner');
+                const preludeMessage = videoFrame.querySelector('.video-prelude-message');
+                const preludePlay = videoFrame.querySelector('.video-prelude-play');
+
+                function startPlayback() {
+                    const playRequest = video.play();
+                    if (!playRequest) {
+                        if (prelude) prelude.classList.add('is-finished');
+                        return;
+                    }
+                    playRequest.then(() => {
+                        if (prelude) {
+                            prelude.classList.remove('needs-play');
+                            prelude.classList.add('is-finished');
+                        }
+                    }).catch(error => {
+                        if (!videoFrame.contains(video)) return;
+                        console.error('Automatic video playback failed', error);
+                        if (prelude) prelude.classList.add('needs-play');
+                        if (preludeSpinner) preludeSpinner.hidden = true;
+                        if (preludeMessage) preludeMessage.textContent = 'Tap to start your video';
+                        if (preludePlay) preludePlay.hidden = false;
+                    });
+                }
+
+                video.addEventListener('ended', closeVideo, { once: true });
+                if (preludePlay) preludePlay.addEventListener('click', startPlayback);
+                playbackTimer = window.setTimeout(() => {
+                    playbackTimer = null;
+                    startPlayback();
+                }, 2000);
+            }
+        }
+
+        function closeVideo() {
+            videoModal.classList.remove('video-delayed');
+            videoModal.classList.remove('is-open');
+            if (playbackTimer !== null) {
+                window.clearTimeout(playbackTimer);
+                playbackTimer = null;
+            }
+            const closeDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 550;
+            setTimeout(() => {
+                videoModal.hidden = true;
+                videoFrame.innerHTML = '';   // clearing it stops playback
+                document.body.classList.remove('video-mode');
+                document.body.classList.add('video-returning');
+                const returnDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1500;
+                returnTimer = window.setTimeout(() => {
+                    document.body.classList.remove('video-returning');
+                    document.body.classList.add('video-returned');
+                    document.body.style.overflow = '';
+                    returnTimer = null;
+                    startHeadlineFlip();
+                }, returnDelay);
+            }, closeDelay);
+        }
+
+        videoBtn.addEventListener('click', openVideo);
+        videoModal.querySelectorAll('[data-video-close]').forEach(el => {
+            el.addEventListener('click', closeVideo);
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !videoModal.hidden) closeVideo();
+        });
+    })();
+    </script>
+
+
+    <script>
+    /* ---------- GALLERY: three at a time, one resting in the middle ----------
+       The centre photo sits flat and facing you; its neighbours are turned
+       back on the Y axis so the three read as the inside of a shallow curve.
+       Every few seconds the run steps along by one, so a photo always comes
+       to rest in the middle rather than sliding past. Arrows and dots drive
+       the same step, and the timer restarts whenever you take over.
+
+       Swap the list below for your own photographs. */
+    const GALLERY_PHOTOS = [
+        { src: 'img/gallery/gallery-01.jpg', alt: 'Tree growth photo 1' },
+        { src: 'img/gallery/gallery-02.jpg', alt: 'Tree growth photo 2' },
+        { src: 'img/gallery/gallery-03.jpg', alt: 'Tree growth photo 3' },
+        { src: 'img/gallery/gallery-04.jpg', alt: 'Tree growth photo 4' },
+        { src: 'img/gallery/gallery-05.jpg', alt: 'Tree growth photo 5' },
+        { src: 'img/gallery/gallery-06.jpg', alt: 'Tree growth photo 6' },
+        { src: 'img/gallery/gallery-07.jpg', alt: 'Tree growth photo 7' },
+        { src: 'img/gallery/gallery-08.jpg', alt: 'Tree growth photo 8' },
+        { src: 'img/gallery/gallery-09.jpg', alt: 'Tree growth photo 9' },
+        { src: 'img/gallery/gallery-10.jpg', alt: 'Tree growth photo 10' },
+        { src: 'img/gallery/gallery-11.jpg', alt: 'Tree growth photo 11' },
+        { src: 'img/gallery/gallery-12.jpg', alt: 'Tree growth photo 12' },
+        { src: 'img/gallery/gallery-13.jpg', alt: 'Tree growth photo 13' },
+        { src: 'img/gallery/gallery-14.jpg', alt: 'Tree growth photo 14' },
+        { src: 'img/gallery/gallery-15.jpg', alt: 'Tree growth photo 15' },
+        { src: 'img/gallery/gallery-16.jpg', alt: 'Tree growth photo 16' }
+    ];
+
+    (function () {
+        const stage = document.getElementById('flowStage');
+        const dotsWrap = document.getElementById('flowDots');
+        if (!stage || !GALLERY_PHOTOS.length) return;
+
+        const STEP_MS = 4200;    // how long a photo rests in the middle
+        const n = GALLERY_PHOTOS.length;
+        let index = 0;
+        let timer = null;
+
+        // one slide per photo; only the middle three are ever on screen
+        const slides = GALLERY_PHOTOS.map(photo => {
+            const s = document.createElement('figure');
+            s.className = 'flow-slide';
+            const im = document.createElement('img');
+            im.alt = photo.alt || '';
+            im.loading = 'lazy';
+            im.decoding = 'async';
+            im.src = photo.src;
+            im.draggable = false;
+            s.appendChild(im);
+            stage.appendChild(s);
+            return s;
+        });
+
+        const dots = GALLERY_PHOTOS.map((photo, i) => {
+            const d = document.createElement('button');
+            d.type = 'button';
+            d.className = 'flow-dot';
+            d.setAttribute('aria-label', 'Show photo ' + (i + 1) + ' of ' + n);
+            d.addEventListener('click', () => { go(i); hold(); });
+            dotsWrap.appendChild(d);
+            return d;
+        });
+
+        function layout() {
+            slides.forEach((s, i) => {
+                // shortest way round the loop, so stepping past the end does not
+                // send a slide skating the full width of the run
+                let off = i - index;
+                if (off > n / 2) off -= n;
+                if (off < -n / 2) off += n;
+
+                s.classList.toggle('is-centre', off === 0);
+                if (Math.abs(off) > 1) {
+                    // parked out of sight, ready to come in from the correct side
+                    s.style.transform = 'translateX(' + (off < 0 ? -120 : 120) + '%) rotateY(' + (off < 0 ? 42 : -42) + 'deg) scale(0.6)';
+                    s.style.opacity = '0';
+                    s.style.zIndex = '0';
+                    s.setAttribute('aria-hidden', 'true');
+                } else if (off === 0) {
+                    s.style.transform = 'translateX(0) rotateY(0deg) scale(1)';
+                    s.style.opacity = '1';
+                    s.style.zIndex = '3';
+                    s.removeAttribute('aria-hidden');
+                } else {
+                    // outer edge tipped toward the viewer, like the inside of a cylinder
+                    s.style.transform = 'translateX(' + (off < 0 ? -72 : 72) + '%) rotateY(' + (off < 0 ? 38 : -38) + 'deg) scale(0.82)';
+                    s.style.opacity = '0.55';
+                    s.style.zIndex = '2';
+                    s.removeAttribute('aria-hidden');
+                }
+            });
+            dots.forEach((d, i) => d.classList.toggle('is-on', i === index));
+        }
+
+        function go(i) { index = ((i % n) + n) % n; layout(); }
+        function next() { go(index + 1); }
+
+        function start() {
+            if (timer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            timer = setInterval(next, STEP_MS);
+        }
+        function stop() { clearInterval(timer); timer = null; }
+        function hold() { stop(); start(); }   // restart the rest after a manual step
+
+        document.getElementById('flowPrev').addEventListener('click', () => { go(index - 1); hold(); });
+        document.getElementById('flowNext').addEventListener('click', () => { next(); hold(); });
+        stage.addEventListener('mouseenter', stop);
+        stage.addEventListener('mouseleave', start);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
+
+        // clicking a side photo brings it to the middle
+        slides.forEach((s, i) => s.addEventListener('click', () => { go(i); hold(); }));
+
+        layout();
+        start();
+    })();
+
+    /* ---------- member count: read off the profile cards, so it cannot go stale ---------- */
+    (function () {
+        const out = document.getElementById('memberCount');
+        if (!out) return;
+        const total = document.querySelectorAll('#profiles .pcard').length;
+        if (!total) { out.textContent = '0'; return; }
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            out.textContent = String(total);
+            return;
+        }
+        const io = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                io.unobserve(entry.target);
+                const duration = 900;
+                const begin = performance.now();
+                const ease = t => 1 - Math.pow(1 - t, 3);
+                function tick(now) {
+                    const t = Math.min((now - begin) / duration, 1);
+                    out.textContent = String(Math.round(total * ease(t)));
+                    if (t < 1) requestAnimationFrame(tick);
+                    else out.textContent = String(total);
+                }
+                requestAnimationFrame(tick);
+            });
+        }, { threshold: 0.5 });
+        io.observe(out);
+    })();
+    </script>
+
+    <dialog class="action-confirm-dialog" id="actionConfirmDialog" aria-labelledby="actionConfirmTitle" aria-describedby="actionConfirmMessage">
+        <div class="action-confirm-panel">
+            <span class="action-confirm-eyebrow">Lilim Banwa</span>
+            <h2 id="actionConfirmTitle"></h2>
+            <p id="actionConfirmMessage"></p>
+            <form method="dialog" class="action-confirm-actions">
+                <button class="action-confirm-cancel" type="submit" value="cancel">Cancel</button>
+                <button class="action-confirm-accept" id="actionConfirmAccept" type="submit" value="confirm">Confirm</button>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog class="action-confirm-dialog welcome-dialog" id="welcomeDialog" aria-labelledby="welcomeTitle" aria-describedby="welcomeMessage">
+        <div class="action-confirm-panel">
+            <span class="action-confirm-eyebrow">Lilim Banwa</span>
+            <h2 id="welcomeTitle"></h2>
+            <p id="welcomeMessage">You are signed in and can add your tree record whenever you are ready.</p>
+            <form method="dialog" class="action-confirm-actions">
+                <button class="action-confirm-accept" type="submit" value="continue" autofocus>Continue</button>
+            </form>
+        </div>
+    </dialog>
+
+    <script>
+        /* ---------- Scroll indicator ----------
+           The native scrollbar is hidden in style.css so it never spans the
+           full viewport over the fixed navbar, and never reserves layout
+           width either (which is what used to shift the page a few pixels
+           when the video modal locked scrolling). This draws a plain grey
+           thumb in its place, offset to start right below the navbar. */
+        (function () {
+            if (window.matchMedia('(hover: none)').matches) return;  // touch devices overlay their own
+
+            var navbar = document.querySelector('.navbar');
+            var thumb = document.createElement('div');
+            thumb.className = 'scroll-thumb';
+            thumb.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(thumb);
+
+            var MIN_HEIGHT = 44;
+            var navH = 0;
+            var dragging = false;
+            var frame = 0;
+
+            function measureNav() {
+                navH = navbar ? navbar.getBoundingClientRect().height : 0;
+                thumb.style.top = navH + 'px';
+            }
+
+            function draw() {
+                frame = 0;
+                var doc = document.documentElement;
+                var view = window.innerHeight - navH;           // track height below the navbar
+                var scrollable = doc.scrollHeight - window.innerHeight;
+                if (scrollable <= 1 || view <= 0) { thumb.style.display = 'none'; return; }
+                thumb.style.display = '';
+                var height = Math.max(MIN_HEIGHT, (view * view) / (doc.scrollHeight - navH));
+                var y = navH + (window.scrollY / scrollable) * (view - height);
+                thumb.style.height = height + 'px';
+                thumb.style.top = y + 'px';
+            }
+
+            window.addEventListener('scroll', function () {
+                if (!frame) frame = window.requestAnimationFrame(draw);
+            }, { passive: true });
+
+            window.addEventListener('resize', function () { measureNav(); draw(); }, { passive: true });
+
+            if (window.ResizeObserver) {
+                new ResizeObserver(function () { measureNav(); draw(); }).observe(document.body);
+                if (navbar) new ResizeObserver(function () { measureNav(); draw(); }).observe(navbar);
+            }
+
+            thumb.addEventListener('pointerdown', function (event) {
+                event.preventDefault();
+                dragging = true;
+                thumb.classList.add('is-dragging');
+                thumb.setPointerCapture(event.pointerId);
+
+                var startY = event.clientY;
+                var startScroll = window.scrollY;
+                var view = window.innerHeight - navH;
+                var scrollable = document.documentElement.scrollHeight - window.innerHeight;
+                var travel = view - thumb.offsetHeight;
+
+                function onMove(moveEvent) {
+                    if (travel <= 0) return;
+                    var delta = (moveEvent.clientY - startY) / travel * scrollable;
+                    // 'instant' because html has scroll-behavior: smooth, which
+                    // would lag a long way behind the pointer while dragging
+                    window.scrollTo({ top: startScroll + delta, behavior: 'instant' });
+                }
+                function onUp() {
+                    dragging = false;
+                    thumb.classList.remove('is-dragging');
+                    thumb.removeEventListener('pointermove', onMove);
+                    thumb.removeEventListener('pointerup', onUp);
+                }
+                thumb.addEventListener('pointermove', onMove);
+                thumb.addEventListener('pointerup', onUp);
+            });
+
+            measureNav();
+            draw();
+        })();
+    </script>
+
+    <!-- Firebase's own CDN builds are single self-contained files per
+         product (app, auth, firestore) - no chained sub-module fan-out. -->
+    <script type="module" src="js/firebase-app.js"></script>
+</body>
 </html>

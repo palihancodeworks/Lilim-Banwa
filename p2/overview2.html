@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../img/favicon.png" type="image/png">
+    <title>Lilim Banwa</title>
+    <link rel="stylesheet" href="../shared/tab-base.css">
+    <link rel="stylesheet" href="overview2.css">
+    <link rel="stylesheet" href="../shared/editable.css">
+</head>
+<body>
+
+    <div class="ov-header">
+        <a class="tab-back" href="../index.html#profiles" target="_top"><span aria-hidden="true">&larr;</span> Back to profiles</a>
+        <h1>Overview</h1>
+        <p>An overview about Ashler's tree</p>
+    </div>
+
+    <div class="ov-grid">
+        <div class="ov-col ov-col-left">
+
+            <div class="ov-card ov-profile">
+                <div class="ov-profile-row">
+                    <span class="ov-avatar-frame"><img class="ov-avatar" data-field-img="avatar" src="../img/pfpash-optimized.jpg" alt="Ashler Rein A. Pagas"></span>
+                    <div>
+                        <h3>Ashler Rein A. Pagas</h3>
+                        <span class="ov-email">noxrex10@gmail.com</span>
+                    </div>
+                </div>
+                <div class="ov-profile-meta">
+                    <div class="ov-updated">Last updated<strong data-field="lastUpdated">09/27/2026</strong></div>
+                </div>
+            </div>
+
+            <div class="ov-card ov-tree">
+                <h3>Tree Overview</h3>
+                <p class="ov-sub">Tree information and details</p>
+                <dl class="ov-facts">
+                    <div><dt>Species</dt><dd data-field="factSpecies">Narra (Pterocarpus indicus)</dd></div>
+                    <div><dt>Planted at</dt><dd data-field="factPlantedAt">Pasi 2</dd></div>
+                    <div><dt>Started</dt><dd data-field="factStarted">Month 1</dd></div>
+                </dl>
+                <p class="ov-tree-text" data-field="treeText">Ashler is growing a Narra tree in Pasi 2. He chose Narra for its symbolism in Filipino culture, its strength, and its importance to the country's biodiversity. Caring for it lets him put environmental responsibility into practice and grow in resilience, creativity, and awareness.</p>
+            </div>
+
+        </div>
+
+        <div class="ov-col ov-col-right">
+
+            <div class="ov-card ov-growth">
+                <h3>Growth</h3>
+                <p class="ov-sub">Tree growth since planted</p>
+                <div class="ov-chart-placeholder">
+                    <svg viewBox="0 0 300 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 85 Q 80 80, 110 60 T 200 35 T 290 15" stroke="#8fd16a" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="290" cy="15" r="6" fill="#0a4a2c"/>
+                    </svg>
+                    <span>Measurements will appear here as the tree grows.</span>
+                </div>
+            </div>
+
+            <div class="ov-card ov-map">
+                <iframe src="https://maps.google.com/maps?q=13.10718,121.32114&z=15&output=embed" loading="lazy" title="Map of Ashler's tree location"></iframe>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="../shared/tab-base.js"></script>
+    <script>window.EDITABLE_CONFIG = { pageId: "p2-overview", ownerEmail: "noxrex10@gmail.com" };
+    window.GROWTH_CONFIG = { progressPageId: "p2-progress" };</script>
+    <script type="module" src="../shared/editable.js"></script>
+    <script type="module" src="../shared/growth-chart.js?v=3"></script>
+</body>
+</html>

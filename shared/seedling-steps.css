@@ -1,0 +1,53 @@
+html { overflow: auto; }
+body { padding: 24px 24px 48px; background: #f5f8ee; }
+
+.ss-back { display: inline-block; margin: 0 8px 16px 0; color: #0a4a2c; font-size: 13px; font-weight: 700; text-decoration: none; }
+.ss-back:hover { opacity: 0.7; }
+.ss-shell { width: min(100%, 900px); margin: 0 auto; }
+.ss-hero { padding: 28px 32px; border-radius: 26px; background: linear-gradient(120deg, #0a4a2c, #398052); color: #fff; }
+.ss-kicker { color: #e4f0b4; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; }
+.ss-hero h1 { margin: 8px 0 6px; color: #fff; font-size: clamp(26px, 4vw, 36px); }
+.ss-hero p { margin: 0; color: rgba(255,255,255,0.9); font-size: 14px; }
+.ss-learning { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0; padding: 15px 18px; border: 1px solid #dfe9c8; border-radius: 18px; background: #eef5df; }
+.ss-learning > span { flex: none; font-size: 22px; }
+.ss-learning p { margin: 0; color: #49624a; font-size: 12.5px; line-height: 1.6; }
+.ss-game { padding: 24px; border: 1px solid #e7eadf; border-radius: 24px; background: #fff; box-shadow: 0 10px 24px rgba(20, 63, 41, 0.08); }
+.ss-game-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 17px; }
+.ss-eyebrow { margin: 0 0 4px; color: #7a9a4f; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.ss-game-heading h2 { margin: 0; color: #143f29; font-size: 22px; }
+.ss-count { flex: none; color: #6a805e; font-size: 12px; font-weight: 700; }
+.ss-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ss-option { min-height: 88px; padding: 13px; border: 1px solid #dce8cf; border-radius: 15px; background: #f8faef; color: #23452e; font: inherit; text-align: left; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease; }
+.ss-option:hover:not(:disabled) { transform: translateY(-2px); border-color: #83b86d; background: #f0f7df; }
+.ss-option:focus-visible, .ss-remove:focus-visible, .ss-button:focus-visible { outline: 3px solid #d6a838; outline-offset: 2px; }
+.ss-option strong { display: block; margin-bottom: 4px; color: #0a4a2c; font-size: 13px; }
+.ss-option span { display: block; color: #60725e; font-size: 11px; line-height: 1.4; }
+.ss-option:disabled { opacity: 0.48; cursor: default; }
+.ss-order-box { margin-top: 20px; padding: 16px; border-radius: 16px; background: #f5f8ee; }
+.ss-order-box h3 { margin: 0 0 10px; color: #23452e; font-size: 13px; }
+.ss-order-box h3 span { color: #788776; font-size: 10px; font-weight: 400; }
+.ss-order { display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; margin: 0; padding: 0; list-style: none; }
+.ss-order li { display: flex; align-items: center; gap: 6px; }
+.ss-order-number { display: grid; width: 22px; height: 22px; place-items: center; border-radius: 50%; background: #dcebbf; color: #325437; font-size: 11px; font-weight: 700; }
+.ss-remove { padding: 6px 9px; border: 1px solid #dae4d5; border-radius: 999px; background: #fff; color: #36573c; font: inherit; font-size: 11px; cursor: pointer; }
+.ss-remove:hover { border-color: #c9775a; color: #a64e37; }
+.ss-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.ss-button { padding: 10px 16px; border: 0; border-radius: 999px; background: #0a4a2c; color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.ss-button:hover:not(:disabled) { background: #12643b; }
+.ss-button-light { border: 1px solid #d5e0d1; background: #fff; color: #31523b; }
+.ss-button-light:hover:not(:disabled) { background: #f4f8ef; }
+.ss-button:disabled { opacity: 0.45; cursor: default; }
+.ss-feedback { min-height: 24px; margin: 12px 0 0; color: #526457; font-size: 12px; line-height: 1.5; }
+.ss-feedback.is-correct { color: #0a6b3b; font-weight: 700; }
+.ss-feedback.is-try-again { color: #9a5c20; }
+
+@media (max-width: 650px) {
+    body { padding: 16px 12px 32px; }
+    .ss-hero { padding: 23px 20px; border-radius: 22px; }
+    .ss-game { padding: 18px 14px; }
+    .ss-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ss-game-heading h2 { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ss-option { transition: none; }
+}

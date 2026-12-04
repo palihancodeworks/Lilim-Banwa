@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../img/favicon.png" type="image/png">
+    <title>Lilim Banwa</title>
+    <link rel="stylesheet" href="../shared/tab-base.css">
+    <link rel="stylesheet" href="location1.css">
+    <link rel="stylesheet" href="../shared/editable.css">
+</head>
+<body>
+
+    <div class="loc-header">
+        <a class="tab-back" href="../index.html#profiles" target="_top"><span aria-hidden="true">&larr;</span> Back to profiles</a>
+        <h1>Planting Location</h1>
+        <p>Where Marlon's tree lives</p>
+    </div>
+
+    <div class="loc-grid">
+        <div class="loc-card loc-map-card">
+            <iframe src="https://maps.google.com/maps?q=13.127171736274574,121.28228313494203&z=15&output=embed" loading="lazy" title="Map of Marlon's tree location"></iframe>
+            <div class="loc-coords">
+                <span>GPS coordinates</span>
+                <strong data-field="coords">13.1272&deg; N, 121.2823&deg; E</strong>
+            </div>
+        </div>
+
+        <div class="loc-card">
+            <h3>Location Details</h3>
+            <p class="loc-sub">Barangay, municipality, province, and type of area</p>
+            <p data-field="description"></p>
+        </div>
+
+        <div class="loc-card">
+            <h3>Nearby Landmarks</h3>
+            <p data-field="landmarks"></p>
+        </div>
+
+        <div class="loc-card">
+            <h3>Environmental Suitability</h3>
+            <p class="loc-sub">Why this location suits the species</p>
+            <p data-field="suitability">Guava is a hardy, adaptable tree that tolerates a wide range of soil types and is well suited to tropical climates with full sun and moderate-to-high rainfall, conditions typical of Oriental Mindoro. It establishes easily in open, disturbed, or garden settings and can tolerate short dry spells once rooted, making it a practical, low-maintenance choice for a home or community planting site in this area.</p>
+        </div>
+
+        <div class="loc-card">
+            <h3>Community Context</h3>
+            <p class="loc-sub">Who owns or manages the land; existing tree-planting programs nearby</p>
+            <p data-field="community"></p>
+        </div>
+
+        <div class="loc-card">
+            <h3>Site Photos</h3>
+            <div class="loc-images">
+                <img data-field-img="photo1" src="../img/temp1-optimized.jpg" alt="Planting site photo 1" loading="lazy" decoding="async">
+                <img data-field-img="photo2" src="../img/temp2-optimized.jpg" alt="Planting site photo 2" loading="lazy" decoding="async">
+            </div>
+        </div>
+    </div>
+
+    <script src="../shared/tab-base.js"></script>
+    <script>window.EDITABLE_CONFIG = { pageId: "p1-location", ownerEmail: "juztherbelina@gmail.com" };</script>
+    <script type="module" src="../shared/editable.js"></script>
+</body>
+</html>

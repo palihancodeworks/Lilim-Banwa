@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../img/favicon.png" type="image/png">
+    <title>Tree Quest | Lilim Banwa</title>
+    <link rel="stylesheet" href="tab-base.css">
+    <link rel="stylesheet" href="treequest.css">
+</head>
+<body>
+
+    <a class="tq-back" href="games.html">&larr; All games</a> <a class="tq-back" href="../index.html#profiles">&middot; Home</a>
+
+    <div class="tq-header">
+        <h1>🌳 Tree Quest</h1>
+        <p>Explore trees from the Philippines and beyond. Choose one species for a 10-question quiz, or shuffle 10 questions from the full collection.</p>
+    </div>
+
+    <div class="tq-about">
+        <h3>About this feature</h3>
+        <p>Tree Quest is our free-choice feature &mdash; a quiz that turns tree research into something visitors can play with. Questions cover native Philippine species as well as familiar introduced trees and their roles in local landscapes.</p>
+        <p class="tq-contribution"><strong>Contribution:</strong> Marlon and Ashler researched and wrote the question bank together, drawing on the same species research used for the Science sections; the quiz engine (scoring, question flow, results screen) was built collaboratively as well.</p>
+    </div>
+
+    <div class="tq-card" id="tqCard">
+
+        <div id="tqStartView">
+            <h2 class="tq-start-title">Choose your quest</h2>
+            <p class="tq-start-copy">Pick one tree for 10 questions about it, or draw 10 random questions from across the whole collection.</p>
+            <button type="button" class="tq-btn tq-random-btn" id="tqRandomBtn">Shuffle 10 questions</button>
+            <p class="tq-choose-label">Or choose a tree to explore:</p>
+            <div class="tq-plant-grid" id="tqPlantOptions"></div>
+        </div>
+
+        <div id="tqQuestionView" class="tq-hidden">
+            <div class="tq-progress">
+                <div class="tq-progress-main">
+                    <div class="tq-progress-track"><div class="tq-progress-fill" id="tqProgressFill"></div></div>
+                    <span id="tqProgressLabel"></span>
+                </div>
+                <button type="button" class="tq-shuffle-btn" id="tqShuffleBtn">Shuffle remaining</button>
+            </div>
+            <p class="tq-mode-label" id="tqModeLabel"></p>
+            <h2 id="tqQuestionText"></h2>
+            <div class="tq-options" id="tqOptions"></div>
+            <p class="tq-feedback" id="tqFeedback" aria-live="polite"></p>
+            <button type="button" class="tq-btn tq-next" id="tqNextBtn" disabled>Next question</button>
+        </div>
+
+        <div id="tqResultView" class="tq-hidden">
+            <h2 id="tqResultHeadline">Quest complete!</h2>
+            <p id="tqResultScore" class="tq-score"></p>
+            <p id="tqResultMessage"></p>
+            <div class="tq-result-actions">
+                <button type="button" class="tq-btn" id="tqRestartBtn">Play again</button>
+                <button type="button" class="tq-btn tq-secondary-btn" id="tqChooseBtn">Choose another quest</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="tab-base.js"></script>
+    <script src="treequest.js"></script>
+</body>
+</html>

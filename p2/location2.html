@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../img/favicon.png" type="image/png">
+    <title>Lilim Banwa</title>
+    <link rel="stylesheet" href="../shared/tab-base.css">
+    <link rel="stylesheet" href="location2.css">
+    <link rel="stylesheet" href="../shared/editable.css">
+</head>
+<body>
+
+    <div class="loc-header">
+        <a class="tab-back" href="../index.html#profiles" target="_top"><span aria-hidden="true">&larr;</span> Back to profiles</a>
+        <h1>Planting Location</h1>
+        <p>Where Ashler's tree lives</p>
+    </div>
+
+    <div class="loc-grid">
+        <div class="loc-card loc-map-card">
+            <iframe src="https://maps.google.com/maps?q=13.10718,121.32114&z=15&output=embed" loading="lazy" title="Map of Ashler's tree location"></iframe>
+            <div class="loc-coords">
+                <span>GPS coordinates</span>
+                <strong data-field="coords">13.1072&deg; N, 121.3211&deg; E</strong>
+            </div>
+        </div>
+
+        <div class="loc-card">
+            <h3>Location Details</h3>
+            <p class="loc-sub">Barangay, municipality, province, and type of area</p>
+            <p data-field="description"></p>
+        </div>
+
+        <div class="loc-card">
+            <h3>Nearby Landmarks</h3>
+            <p data-field="landmarks"></p>
+        </div>
+
+        <div class="loc-card">
+            <h3>Environmental Suitability</h3>
+            <p class="loc-sub">Why this location suits the species</p>
+            <p data-field="suitability">Narra naturally grows in lowland tropical forests and areas with abundant sunlight and well-drained soil, conditions found across Socorro's forest-adjacent landscape in Oriental Mindoro. As a native Philippine species adapted to the region's rainfall and temperature patterns, it integrates well into local reforestation efforts and does not require the special care an introduced species would need to establish itself.</p>
+        </div>
+
+        <div class="loc-card">
+            <h3>Community Context</h3>
+            <p class="loc-sub">Who owns or manages the land; existing tree-planting programs nearby</p>
+            <p data-field="community"></p>
+        </div>
+
+    </div>
+
+    <script src="../shared/tab-base.js"></script>
+    <script>window.EDITABLE_CONFIG = { pageId: "p2-location", ownerEmail: "noxrex10@gmail.com" };</script>
+    <script type="module" src="../shared/editable.js"></script>
+</body>
+</html>

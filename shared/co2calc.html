@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../img/favicon.png" type="image/png">
+    <title>Lilim Banwa</title>
+    <link rel="stylesheet" href="tab-base.css">
+    <link rel="stylesheet" href="co2calc.css">
+</head>
+<body>
+
+    <a class="co-back" href="games.html">&larr; All games</a> <a class="co-back" href="../index.html#profiles">&middot; Home</a>
+
+    <div class="co-header">
+        <h1>🌫️ CO₂ Calculator</h1>
+        <p>Estimate how much carbon dioxide a tree (or a batch of them) could absorb as it grows &mdash; based on commonly cited averages, not an exact measurement.</p>
+    </div>
+
+    <div class="co-card">
+        <div class="co-form">
+            <label>
+                Number of trees
+                <input type="number" id="coCount" min="1" value="1">
+            </label>
+            <label>
+                Current age (years)
+                <input type="number" id="coAge" min="0" value="5">
+            </label>
+            <button type="button" class="co-btn" id="coCalcBtn">Calculate</button>
+        </div>
+
+        <div class="co-result" id="coResult">
+            <div class="co-stat">
+                <span class="co-stat-value" id="coYearly">&ndash;</span>
+                <span class="co-stat-label">kg CO₂ absorbed this year</span>
+            </div>
+            <div class="co-stat">
+                <span class="co-stat-value" id="coCars">&ndash;</span>
+                <span class="co-stat-label">days of one car's emissions offset</span>
+            </div>
+            <p class="co-note" id="coNote"></p>
+        </div>
+    </div>
+
+    <div class="co-source">
+        <h3>Where these numbers come from</h3>
+        <p>Absorption rates scale with age, since young trees have far less leaf area than mature ones: roughly 2&ndash;5 kg CO₂/year for saplings, climbing toward the commonly cited <strong>&ge;21 kg CO₂/year for a mature tree</strong> (Arbor Day Foundation / American Forests). The car comparison uses the U.S. EPA's figure that a typical passenger vehicle emits about <strong>4.6 metric tons of CO₂ per year</strong>. Real absorption varies by species, climate, soil, and tree health &mdash; treat this as an educational estimate, not a precise measurement.</p>
+    </div>
+
+    <script src="co2calc.js"></script>
+</body>
+</html>

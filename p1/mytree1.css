@@ -1,0 +1,38 @@
+/* My Tree tab styles (Juzther / Guava) */
+@font-face { font-family: 'Agrandir'; src: url('../fonts/Agrandir-Regular.otf') format('opentype'); font-weight: normal; }
+@font-face { font-family: 'Agrandir'; src: url('../fonts/Agrandir-TextBold.otf') format('opentype'); font-weight: bold; }
+
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px 30px 40px; font-family: 'Agrandir', Arial, sans-serif; background: transparent; color: #1b1b1b; }
+
+.mt-header { max-width: 900px; margin: 0 auto 28px; padding-bottom: 18px; border-bottom: 1px solid #e3e3e3; }
+.mt-header h1 { font-size: 28px; color: #0a4a2c; margin: 0 0 6px; }
+.mt-header p { font-size: 15px; color: #5c7a68; margin: 0; }
+
+.mt-card {
+    background: #fff;
+    border-radius: 28px;
+    padding: 26px 28px;
+    box-shadow: 0 8px 28px rgba(10, 74, 44, 0.1);
+    max-width: 900px;
+    margin: 0 auto 20px;
+}
+.mt-card h3 { font-size: 17px; color: #0a4a2c; margin: 0 0 4px; }
+.mt-sub { font-size: 13px; color: #6d8f7c; margin: 0 0 18px; }
+.mt-card p { font-size: 14.5px; line-height: 1.7; color: #222; margin: 0 0 14px; text-align: justify; }
+.mt-card p:last-child { margin-bottom: 0; }
+
+.mt-images { display: flex; gap: 16px; }
+.mt-images img {
+    flex: 1;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 18px;
+}
+
+@media (max-width: 700px) {
+    body { padding: 16px 12px 30px; }
+    .mt-images { flex-direction: column; }
+    .mt-images img { aspect-ratio: 16 / 9; }
+}

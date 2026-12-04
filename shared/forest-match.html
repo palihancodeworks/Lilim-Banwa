@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../img/favicon.png" type="image/png">
+    <title>Forest Match | Tree Playground</title>
+    <link rel="stylesheet" href="tab-base.css">
+    <link rel="stylesheet" href="forest-match.css">
+</head>
+<body>
+    <a class="fm-back" href="games.html">&larr; All games</a>
+    <a class="fm-back" href="../index.html#profiles">&middot; Home</a>
+
+    <main class="fm-shell">
+        <header class="fm-hero">
+            <span class="fm-kicker">🧠 Memory match</span>
+            <h1>Forest Match</h1>
+            <p>Flip two cards at a time. Match each tree with the clue that belongs to it.</p>
+        </header>
+
+        <section class="fm-game" aria-label="Tree fact memory game">
+            <div class="fm-scoreboard">
+                <div>Pairs <strong id="fmPairs">0 / 4</strong></div>
+                <div>Moves <strong id="fmMoves">0</strong></div>
+                <button class="fm-button fm-button-light" id="fmRestart" type="button">Shuffle cards</button>
+            </div>
+
+            <div class="fm-grid" id="fmGrid" aria-label="Memory cards"></div>
+            <p class="fm-feedback" id="fmFeedback" aria-live="polite">Find all four tree-and-fact pairs.</p>
+        </section>
+
+        <aside class="fm-learning">
+            <span aria-hidden="true">🌿</span>
+            <p>These clues come from the same species research used in Tree Quest. Match carefully, then read each fact again to help it stick.</p>
+        </aside>
+    </main>
+
+    <script src="forest-match.js"></script>
+</body>
+</html>

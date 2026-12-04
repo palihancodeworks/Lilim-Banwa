@@ -1,27 +1,184 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
+    <meta name="view-transition" content="same-origin">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ashler | A Tree's Journey</title>
-    <link rel="stylesheet" href="../style.css">
+    <script>
+        if (sessionStorage.getItem('profileSwitchAnimation') === '1') {
+            sessionStorage.removeItem('profileSwitchAnimation');
+            document.documentElement.classList.add('profile-switching');
+        }
+    </script>
+    <link rel="icon" href="../img/favicon.png" type="image/png">
+    <title>Lilim Banwa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tagalog&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="profile2.css">
 </head>
-
 <body>
 
-    <!-- Navigation bar (links go back to the main page) -->
-    <nav class="navbar">
-        <div class="logo-links">
-            <a href="../index.html">A Tree's Journey</a>
-        </div>
-        <div class="nav-links">
-            <a href="../index.html">Home</a>
-            <a href="../index.html#aboutUs">About Us</a>
-            <a href="../index.html#profiles">Profiles</a>
-            <a href="../index.html#gallery">Gallery</a>
-        </div>
-    </nav>
-</body>
+    <div class="p-shell">
+        <aside class="p-sidebar" id="pSidebar">
+            <div class="ps-top">
+                <a class="ps-logo" href="../index.html#top">
+                    <img src="../img/LilimBanwaLogo.png" width="96" height="96" alt="">
+                    <span class="ps-logo-text">
+                        <span class="ps-logo-name">Lilim Banwa</span>
+                        <span class="ps-logo-baybayin" aria-hidden="true">ᜎᜒᜋ᜔ ᜊᜈ᜔ᜏ</span>
+                    </span>
+                </a>
+                <button class="ps-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="psMenu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
 
+            <div class="ps-menu" id="psMenu">
+                <nav class="ps-nav">
+                    <button class="ps-tab active" data-tab="overview" data-src="overview2.html">Overview</button>
+                    <button class="ps-tab" data-tab="mytree" data-src="mytree2.html">My Tree</button>
+                    <button class="ps-tab" data-tab="science" data-src="science2.html">Science</button>
+                    <button class="ps-tab" data-tab="location" data-src="location2.html">Location</button>
+                    <button class="ps-tab" data-tab="progress" data-src="progress2.html">Monitoring Log</button>
+                    <button class="ps-tab" data-tab="impact" data-src="impact2.html">Impact</button>
+                    <span class="ps-indicator" id="psIndicator"></span>
+                </nav>
+
+                <div class="ps-footer">
+                    <a class="ps-link" href="../index.html#profiles">&larr; Profiles</a>
+                    <a class="ps-link" href="../shared/games.html">&#127795; Games</a>
+                    <a class="ps-switch" href="../p1/profile1.html">
+                        <img src="../img/pfpjuz.jpg" alt="">
+                        <span>View Marlon's profile</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <main class="p-main">
+            <div id="tabFrames" style="position:relative;overflow:hidden;"></div>
+        </main>
+    </div>
+
+    <script>
+    const tabs = document.querySelectorAll('.ps-tab');
+    const box = document.getElementById('tabFrames');
+    const indicator = document.getElementById('psIndicator');
+    const sidebar = document.getElementById('pSidebar');
+    const navToggle = document.querySelector('.ps-toggle');
+    const profileSwitchAnimationKey = 'profileSwitchAnimation';
+    const activeTab = document.querySelector('.ps-tab.active');
+    document.body.classList.toggle('overview-active', activeTab && activeTab.dataset.tab === 'overview');
+
+    window.addEventListener('pageshow', event => {
+        if (!event.persisted || sessionStorage.getItem(profileSwitchAnimationKey) !== '1') return;
+
+        sessionStorage.removeItem(profileSwitchAnimationKey);
+        document.documentElement.classList.add('profile-switching');
+    });
+
+    navToggle.addEventListener('click', () => {
+        const isOpen = navToggle.getAttribute('aria-expanded') === 'true';
+        navToggle.setAttribute('aria-expanded', String(!isOpen));
+        navToggle.setAttribute('aria-label', isOpen ? 'Open navigation menu' : 'Close navigation menu');
+        sidebar.classList.toggle('menu-open', !isOpen);
+    });
+    document.getElementById('psMenu').addEventListener('click', event => {
+        if (event.target.closest('.ps-switch')) {
+            sessionStorage.setItem(profileSwitchAnimationKey, '1');
+        }
+        if (event.target.closest('.ps-tab, a')) {
+            navToggle.setAttribute('aria-expanded', 'false');
+            navToggle.setAttribute('aria-label', 'Open navigation menu');
+            sidebar.classList.remove('menu-open');
+        }
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            navToggle.setAttribute('aria-expanded', 'false');
+            navToggle.setAttribute('aria-label', 'Open navigation menu');
+            sidebar.classList.remove('menu-open');
+        }
+    });
+    const frames = {};
+
+    // ---- sliding active-tab indicator (vertical) ----
+    function moveIndicator(tab) {
+        indicator.style.top = tab.offsetTop + 'px';
+        indicator.style.height = tab.offsetHeight + 'px';
+    }
+    function placeIndicator() { moveIndicator(document.querySelector('.ps-tab.active')); }
+    placeIndicator();
+    window.addEventListener('load', () => { placeIndicator(); requestAnimationFrame(() => indicator.classList.add('ready')); });
+    if (document.fonts) document.fonts.ready.then(placeIndicator);
+    window.addEventListener('resize', placeIndicator);
+
+    // ---- tab pages: all are loaded once, then just shown/hidden (no reload = no lag) ----
+    const BASE = 'display:block;width:100%;border:0;height:600px;';
+    const SHOW = 'position:static;visibility:visible;';
+    const HIDE = 'position:absolute;top:0;left:0;visibility:hidden;pointer-events:none;';
+
+    tabs.forEach(tab => {
+        const f = document.createElement('iframe');
+        f.scrolling = 'no';
+        f.title = tab.textContent;
+        f.src = tab.dataset.src || (tab.dataset.tab + '1.html');
+        f.style.cssText = BASE + (tab.classList.contains('active') ? SHOW : HIDE);
+        box.appendChild(f);
+        frames[tab.dataset.tab] = f;
+
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            document.body.classList.toggle('overview-active', tab.dataset.tab === 'overview');
+            moveIndicator(tab);
+            // leaving Overview: stop the song and rewind it
+            if (tab.dataset.tab !== 'overview') {
+                frames.overview.contentWindow.postMessage({ stopAudio: true }, '*');
+            }
+            Object.entries(frames).forEach(([name, fr]) => {
+                fr.style.position = name === tab.dataset.tab ? 'static' : 'absolute';
+                fr.style.visibility = name === tab.dataset.tab ? 'visible' : 'hidden';
+                fr.style.pointerEvents = name === tab.dataset.tab ? 'auto' : 'none';
+            });
+        });
+    });
+
+    // each tab page reports its height so its frame fits with no inner scrollbar
+    window.addEventListener('message', e => {
+        if (!e.data || !e.data.tabHeight) return;
+        Object.values(frames).forEach(fr => {
+            if (e.source === fr.contentWindow) fr.style.height = e.data.tabHeight + 'px';
+        });
+    });
+
+    // ---- photo zoom: shown here (not inside the iframe) so the whole pic fits the screen ----
+    const zoomBox = document.createElement('div');
+    zoomBox.style.cssText = 'position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out;background:rgba(0,0,0,.8);touch-action:none;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;';
+    const zoomPic = document.createElement('img');
+    zoomPic.style.cssText = 'max-width:70vw;max-height:70vh;width:auto;height:auto;object-fit:contain;border-radius:20px;border:4px solid #a8a237;box-shadow:0 16px 50px rgba(0,0,0,.5);transform:scale(.7);transition:transform .3s;';
+    zoomBox.appendChild(zoomPic);
+    document.body.appendChild(zoomBox);
+    // block scrolling without hiding the scrollbar (hiding it makes the page jump sideways)
+    let zoomOpen = false;
+    function lockScroll(on) { zoomOpen = on; }
+    const stop = e => { if (zoomOpen) e.preventDefault(); };
+    window.addEventListener('wheel', stop, { passive: false });
+    window.addEventListener('touchmove', stop, { passive: false });
+    window.addEventListener('keydown', e => {
+        if (zoomOpen && [' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) e.preventDefault();
+    });
+    function closeZoom() { lockScroll(false); zoomBox.style.opacity = 0; zoomBox.style.visibility = 'hidden'; zoomPic.style.transform = 'scale(.7)'; }
+    zoomBox.addEventListener('click', closeZoom);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
+    window.addEventListener('message', e => {
+        if (!e.data || !e.data.zoomSrc) return;
+        zoomPic.src = e.data.zoomSrc;
+        zoomPic.alt = e.data.zoomAlt || '';
+        lockScroll(true);
+        zoomBox.style.visibility = 'visible';
+        zoomBox.style.opacity = 1;
+        requestAnimationFrame(() => zoomPic.style.transform = 'scale(1)');
+    });
+    </script>
+</body>
 </html>

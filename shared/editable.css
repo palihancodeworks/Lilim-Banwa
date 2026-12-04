@@ -1,0 +1,79 @@
+/* Owner-only inline editing, added on top of each tab's own styles.
+   Only loaded by content pages that have editable fields. */
+
+.edit-mode [data-field] {
+    outline: 1px dashed transparent;
+    outline-offset: 2px;
+    border-radius: 4px;
+    cursor: text;
+    transition: outline-color 0.15s ease, background 0.15s ease;
+}
+.edit-mode [data-field]:hover { outline-color: rgba(10, 74, 44, 0.35); }
+.edit-mode [data-field]:focus {
+    outline: 2px solid #0a4a2c;
+    background: rgba(10, 74, 44, 0.05);
+}
+
+.edit-img-wrap { position: relative; display: inline-block; line-height: 0; }
+.edit-img-btn {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #0a4a2c;
+    color: #fff;
+    border: 2px solid #fff;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+.edit-img-btn:hover { background: #0d5c37; }
+.edit-img-btn:disabled { opacity: 0.6; cursor: default; }
+.edit-img-wrap:has(.ov-avatar) .edit-img-btn {
+    right: -8px;
+    bottom: -8px;
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+}
+
+.edit-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #0a4a2c;
+    color: #fff;
+    padding: 10px 10px 10px 18px;
+    border-radius: 999px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    font-family: inherit;
+    font-size: 13.5px;
+    max-width: calc(100vw - 32px);
+}
+.edit-bar-label { opacity: 0.85; white-space: nowrap; }
+.edit-save {
+    background: #fff;
+    color: #0a4a2c;
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-weight: 700;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.edit-save:disabled { opacity: 0.5; cursor: default; }
+.edit-status { min-width: 60px; opacity: 0.9; white-space: nowrap; }
+
+@media (max-width: 700px) {
+    .edit-bar-label { display: none; }
+}

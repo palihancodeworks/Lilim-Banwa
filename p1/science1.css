@@ -1,0 +1,72 @@
+/* Science tab styles */
+@font-face { font-family: 'Agrandir'; src: url('../fonts/Agrandir-Regular.otf') format('opentype'); font-weight: normal; }
+@font-face { font-family: 'Agrandir'; src: url('../fonts/Agrandir-TextBold.otf') format('opentype'); font-weight: bold; }
+
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px 30px 40px; font-family: 'Agrandir', Arial, sans-serif; background: transparent; color: #1b1b1b; }
+
+.sci-header { max-width: 1100px; margin: 0 auto 28px; padding-bottom: 18px; border-bottom: 1px solid #e3e3e3; }
+.sci-header h1 { font-size: 28px; color: #0a4a2c; margin: 0 0 6px; }
+.sci-header p { font-size: 15px; color: #5c7a68; margin: 0; }
+
+.sci-grid { display: flex; gap: 24px; max-width: 1100px; margin: 0 auto; align-items: flex-start; }
+.sci-nav-col { flex: 0 0 260px; display: flex; flex-direction: column; gap: 24px; }
+.sci-contents { flex: 1; min-width: 0; }
+
+/* plain white cards -- not the mint/green tint used on the Overview tab */
+.sci-card { background: #fff; border-radius: 28px; padding: 26px 28px; box-shadow: 0 8px 28px rgba(10, 74, 44, 0.1); }
+.sci-card h3 { font-size: 17px; color: #0a4a2c; margin: 0 0 16px; }
+
+.sci-tablist { display: flex; flex-direction: column; gap: 6px; }
+.sci-tab {
+    text-align: left; background: none; border: 0; cursor: pointer;
+    font-family: inherit; font-size: 14px; font-weight: 600; color: #0a4a2c;
+    padding: 12px 16px; border-radius: 14px;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+.sci-tab:hover { background: rgba(10, 74, 44, 0.06); }
+.sci-tab.active { background: #0a4a2c; color: #fff; }
+
+/* the whole card is itself the clickable tab here, not a card containing
+   a separate button */
+.sci-refs-card {
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-family: inherit;
+}
+.sci-refs-card h3 { margin: 0; color: inherit; }
+.sci-refs-card.active { background: #0a4a2c; }
+.sci-refs-card.active h3 { color: #fff; }
+
+.sci-contents-sub { font-size: 13px; color: #6d8f7c; margin: -10px 0 20px; }
+
+.sci-panel { display: none; }
+.sci-panel.active { display: block; }
+
+.sci-fact { margin-bottom: 18px; }
+.sci-fact:last-child { margin-bottom: 0; }
+.sci-fact dt { font-size: 12.5px; font-weight: 700; color: #6d8f7c; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 4px; }
+.sci-fact dd { margin: 0; font-size: 14.5px; line-height: 1.65; color: #222; text-align: justify; }
+
+.sci-refs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.sci-refs-list li { font-size: 13.5px; line-height: 1.6; color: #333; padding-bottom: 14px; border-bottom: 1px dashed #e3e3e3; }
+.sci-refs-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.sci-refs-list li a { display: inline-block; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: #0a4a2c; text-decoration: none; border-bottom: 1px solid currentColor; }
+.sci-refs-list li a:hover { opacity: 0.7; }
+.sci-ref-item { display: flex; align-items: flex-start; gap: 12px; }
+.sci-ref-icon { flex: none; width: 28px; height: 28px; border-radius: 7px; margin-top: 2px; background: #f1f5f2; object-fit: contain; padding: 4px; box-sizing: border-box; }
+.sci-ref-body { flex: 1; min-width: 0; }
+
+@media (max-width: 900px) {
+    body { padding: 16px 12px 30px; }
+    .sci-grid { flex-direction: column; }
+    .sci-nav-col { flex: none; width: 100%; }
+    .sci-contents { flex: none; width: 100%; }
+}
+
+.sci-photo { margin: 0 0 20px; }
+.sci-photo img { width: 100%; max-height: 320px; object-fit: cover; border-radius: 18px; display: block; }
+.sci-photo figcaption { font-size: 12px; color: #6d8f7c; line-height: 1.5; margin-top: 8px; }
+.sci-photo figcaption a { color: #0a4a2c; font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
+.sci-photo figcaption a:hover { opacity: 0.7; }

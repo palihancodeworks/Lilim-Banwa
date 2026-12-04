@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../img/favicon.png" type="image/png">
+    <title>Lilim Banwa</title>
+    <link rel="stylesheet" href="../shared/tab-base.css">
+    <link rel="stylesheet" href="overview1.css">
+    <link rel="stylesheet" href="../shared/editable.css">
+</head>
+<body>
+
+    <div class="ov-header">
+        <a class="tab-back" href="../index.html#profiles" target="_top"><span aria-hidden="true">&larr;</span> Back to profiles</a>
+        <h1>Overview</h1>
+        <p>An overview about Marlon's tree</p>
+    </div>
+
+    <div class="ov-grid">
+        <div class="ov-col ov-col-left">
+
+            <div class="ov-card ov-profile">
+                <div class="ov-profile-row">
+                    <span class="ov-avatar-frame"><img class="ov-avatar" data-field-img="avatar" src="../img/pfpjuz.jpg" alt="Marlon Juzther L. Belina"></span>
+                    <div>
+                        <h3>Marlon Juzther L. Belina</h3>
+                        <span class="ov-email">juztherbelina@gmail.com</span>
+                    </div>
+                </div>
+                <div class="ov-profile-meta">
+                    <div class="ov-updated">Last updated<strong data-field="lastUpdated">09/27/2026</strong></div>
+                </div>
+            </div>
+
+            <div class="ov-card ov-tree">
+                <h3>Tree Overview</h3>
+                <p class="ov-sub">Tree information and details</p>
+                <dl class="ov-facts">
+                    <div><dt>Species</dt><dd data-field="factSpecies">Guava (Psidium guajava)</dd></div>
+                    <div><dt>Planted at</dt><dd data-field="factPlantedAt">Pakyas</dd></div>
+                    <div><dt>Started</dt><dd data-field="factStarted">Month 1</dd></div>
+                </dl>
+                <p class="ov-tree-text" data-field="treeText">Marlon is growing a guava tree in Pakyas, part of the environment he already calls home on Mindoro. He started the project to experience the patience and responsibility of caring for something that grows slowly, and to feel more personally connected to the natural surroundings he grew up in.</p>
+            </div>
+
+        </div>
+
+        <div class="ov-col ov-col-right">
+
+            <div class="ov-card ov-growth">
+                <h3>Growth</h3>
+                <p class="ov-sub">Tree growth since planted</p>
+                <div class="ov-chart-placeholder">
+                    <svg viewBox="0 0 300 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 85 Q 80 80, 110 60 T 200 35 T 290 15" stroke="#8fd16a" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="290" cy="15" r="6" fill="#0a4a2c"/>
+                    </svg>
+                    <span>Measurements will appear here as the tree grows.</span>
+                </div>
+            </div>
+
+            <div class="ov-card ov-map">
+                <iframe src="https://maps.google.com/maps?q=13.127171736274574,121.28228313494203&z=15&output=embed" loading="lazy" title="Map of Marlon's tree location"></iframe>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="../shared/tab-base.js"></script>
+    <script>window.EDITABLE_CONFIG = { pageId: "p1-overview", ownerEmail: "juztherbelina@gmail.com" };
+    window.GROWTH_CONFIG = { progressPageId: "p1-progress" };</script>
+    <script type="module" src="../shared/editable.js"></script>
+    <script type="module" src="../shared/growth-chart.js?v=3"></script>
+</body>
+</html>

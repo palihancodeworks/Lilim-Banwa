@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../img/favicon.png" type="image/png">
+    <title>Lilim Banwa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tagalog&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="record.css">
+</head>
+<body>
+
+    <div class="p-shell">
+        <aside class="p-sidebar" id="pSidebar">
+            <div class="ps-top">
+                <a class="ps-logo" href="../index.html#profiles">
+                    <img src="../img/LilimBanwaLogo.png" width="96" height="96" alt="">
+                    <span class="ps-logo-text">
+                        <span class="ps-logo-name">Lilim Banwa</span>
+                        <span class="ps-logo-baybayin" aria-hidden="true">ᜎᜒᜋ᜔ ᜊᜈ᜔ᜏ</span>
+                    </span>
+                </a>
+                <button class="ps-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="psMenu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+
+            <div class="ps-menu" id="psMenu">
+                <!-- Plain jump links to sections on this one continuous page, not
+                     separate tabs/panes like the creator profile pages. -->
+                <nav class="ps-nav">
+                    <a class="ps-tab" href="#pane-overview">Overview</a>
+                    <a class="ps-tab" href="#pane-mytree">My Tree</a>
+                    <a class="ps-tab" href="#pane-progress">Progress</a>
+                    <a class="ps-tab" href="#pane-impact">Impact</a>
+                </nav>
+
+                <div class="ps-plants" id="psPlants" hidden>
+                    <span class="ps-plants-label">My Plants</span>
+                    <div class="ps-plants-list" id="psPlantsList"></div>
+                </div>
+
+                <div class="ps-footer">
+                    <a class="ps-link" href="../index.html#profiles">&larr; Your profiles</a>
+                </div>
+            </div>
+        </aside>
+
+        <main class="p-main">
+            <div class="r-status" id="rStatus">Loading your tree profile&hellip;</div>
+
+            <div class="r-content" id="rContent" hidden>
+                <!-- ---------- Profile header: who, what it looks like, quick stats ---------- -->
+                <div class="r-header">
+                    <div class="r-header-card r-profile-card">
+                        <div class="r-avatar" id="rAvatar">
+                            <img id="rAvatarImg" alt="" hidden>
+                            <span id="rAvatarInitial"></span>
+                        </div>
+                        <div class="r-profile-info">
+                            <strong id="rProfileName">&mdash;</strong>
+                            <span id="rProfileEmail"></span>
+                        </div>
+                    </div>
+
+                    <div class="r-header-card r-photo-card">
+                        <span class="r-header-card-label">Plant photo</span>
+                        <div class="r-photo">
+                            <img id="fPhotoPreview" class="r-photo-preview" alt="" hidden>
+                            <div class="r-photo-empty" id="fPhotoEmpty">No photo yet</div>
+                            <div class="r-photo-actions">
+                                <button type="button" class="r-photo-btn" id="fPhotoBtn">Choose photo</button>
+                                <button type="button" class="r-photo-remove" id="fPhotoRemoveBtn" hidden>Remove</button>
+                            </div>
+                            <input type="file" id="fPhotoInput" accept="image/*" hidden>
+                        </div>
+                        <p class="r-photo-status" id="fPhotoStatus"></p>
+                    </div>
+
+                    <div class="r-header-card r-stats-card">
+                        <span class="r-header-card-label">Quick stats</span>
+                        <div class="r-summary" id="rSummary">
+                            <div class="r-summary-row"><span>Growing</span><strong id="sumTreeName">&mdash;</strong></div>
+                            <div class="r-summary-row"><span>Location</span><strong id="sumLocation">&mdash;</strong></div>
+                            <div class="r-summary-row"><span>Started</span><strong id="sumStarted">&mdash;</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ---------- Overview ---------- -->
+                <section class="r-pane" id="pane-overview">
+                    <h1>Overview</h1>
+                    <div class="r-field">
+                        <label for="fStoryNote">Your story</label>
+                        <textarea id="fStoryNote" maxlength="1200" placeholder="Why did you start keeping this record? What do you hope to see as it grows?"></textarea>
+                    </div>
+                    <button type="button" class="r-save" data-pane="overview">Save</button>
+                    <p class="r-save-status" data-pane="overview"></p>
+                </section>
+
+                <!-- ---------- My Tree ---------- -->
+                <section class="r-pane" id="pane-mytree">
+                    <div class="mt-header">
+                        <h1>My Tree</h1>
+                        <p>The reason behind the chosen tree</p>
+                    </div>
+
+                    <div class="r-field">
+                        <label for="fTreeName">What are you growing?</label>
+                        <input type="text" id="fTreeName" maxlength="80" placeholder="e.g. Guava tree">
+                    </div>
+                    <div class="r-field">
+                        <label for="fLocation">Where is it?</label>
+                        <input type="text" id="fLocation" maxlength="120" placeholder="e.g. Backyard, Pasig">
+                    </div>
+
+                    <div class="mt-card">
+                        <h3 id="mtTreeTitle">Why I chose this tree</h3>
+                        <p class="mt-sub">Narrative Essay</p>
+                        <textarea id="fMyTreeNote" class="mt-note" maxlength="3000" placeholder="Why did you choose this tree? What does it mean to you?"></textarea>
+                    </div>
+
+                    <button type="button" class="r-save" data-pane="mytree">Save</button>
+                    <p class="r-save-status" data-pane="mytree"></p>
+                </section>
+
+                <!-- ---------- Progress ---------- -->
+                <section class="r-pane" id="pane-progress">
+                    <h1>Progress</h1>
+                    <p class="r-hint">An update roughly every two weeks is plenty &mdash; enough to see real change without turning this into a chore.</p>
+
+                    <form class="r-progress-form" id="progressForm">
+                        <input type="date" id="fProgressDate" required>
+                        <textarea id="fProgressNote" maxlength="400" placeholder="What changed since the last visit?" required></textarea>
+                        <button type="submit">Add update</button>
+                    </form>
+
+                    <ol class="r-progress-list" id="progressList" reversed></ol>
+                    <p class="r-progress-empty" id="progressEmpty" hidden>No updates logged yet.</p>
+                </section>
+
+                <!-- ---------- Impact ---------- -->
+                <section class="r-pane" id="pane-impact">
+                    <h1>Impact</h1>
+                    <div class="r-field">
+                        <label for="fImpactNote">Why this tree matters</label>
+                        <textarea id="fImpactNote" maxlength="1200" placeholder="Shade, food, erosion control, what it means for the people around it&hellip;"></textarea>
+                    </div>
+                    <button type="button" class="r-save" data-pane="impact">Save</button>
+                    <p class="r-save-status" data-pane="impact"></p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="record.js"></script>
+</body>
+</html>

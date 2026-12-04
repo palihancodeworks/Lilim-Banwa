@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../img/favicon.png" type="image/png">
+    <title>Tree Flyer | Lilim Banwa</title>
+    <link rel="stylesheet" href="tab-base.css">
+    <link rel="stylesheet" href="treeflyer.css">
+</head>
+<body>
+    <a class="tf-back" href="games.html">&larr; All games</a>
+    <a class="tf-back tf-home" href="../index.html#profiles">&middot; Home</a>
+
+    <main class="tf-shell">
+        <header class="tf-header">
+            <h1>🐦 Tree Flyer</h1>
+            <p>Flap through the forest, steering between tree trunks instead of pipes.</p>
+        </header>
+
+        <div class="tf-scoreboard" aria-label="Game score">
+            <div>Score <strong id="tfScore">0</strong></div>
+            <div>Best <strong id="tfBest">0</strong></div>
+        </div>
+
+        <div class="tf-playfield">
+            <canvas id="tfCanvas" width="1040" height="585" tabindex="0"
+                aria-label="Tree Flyer game. Tap, click, or press Space or Up Arrow to flap between trunks."></canvas>
+            <div class="tf-overlay" id="tfOverlay">
+                <div class="tf-overlay-card">
+                    <h2 id="tfOverlayTitle">Ready to fly?</h2>
+                    <p id="tfOverlayMessage">Tap, click, or press Space or Up Arrow to flap between the trunks.</p>
+                    <button class="tf-button" id="tfStartButton" type="button">Start flying</button>
+                </div>
+            </div>
+        </div>
+
+        <p class="tf-controls">Tap or click the forest, or use <kbd>Space</kbd> / <kbd>&uarr;</kbd> to flap.</p>
+        <p class="tf-sr-only" id="tfAnnouncement" aria-live="polite"></p>
+    </main>
+
+    <script src="treeflyer.js"></script>
+</body>
+</html>

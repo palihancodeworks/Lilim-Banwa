@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../img/favicon.png" type="image/png">
+    <title>Lilim Banwa</title>
+    <link rel="stylesheet" href="../shared/tab-base.css">
+    <link rel="stylesheet" href="progress2.css"></link>
+    <link rel="stylesheet" href="../shared/editable.css">
+</head>
+<body>
+
+    <div class="mon-header">
+        <a class="tab-back" href="../index.html#profiles" target="_top"><span aria-hidden="true">&larr;</span> Back to profiles</a>
+        <h1>Monitoring Log</h1>
+        <p>Ashler's tree, monitored every two weeks</p>
+    </div>
+
+    <div class="mon-grid">
+
+        <div class="mon-card">
+            <div class="mon-entry-head">
+                <h3>Entry 1 &mdash; Baseline</h3>
+                <span class="mon-badge">Weeks 1&ndash;2</span>
+            </div>
+            <dl class="mon-facts">
+                <div><dt>Date planted</dt><dd data-field="e1Date"></dd></div>
+                <div><dt>Height at planting</dt><dd data-field="e1Height"></dd></div>
+                <div><dt>Trunk diameter</dt><dd data-field="e1Diameter"></dd></div>
+                <div><dt>Branches / leaves</dt><dd data-field="e1Branches"></dd></div>
+                <div><dt>Soil &amp; weather</dt><dd data-field="e1Conditions"></dd></div>
+            </dl>
+            <p class="mon-obs-label">Observations</p>
+            <p data-field="e1Observations"></p>
+            <img class="mon-photo" data-field-img="photo1" src="../img/temp1-optimized.jpg" alt="Baseline photo" loading="lazy" decoding="async">
+        </div>
+
+        <div class="mon-card">
+            <div class="mon-entry-head">
+                <h3>Entry 2 &mdash; Visit 2</h3>
+                <span class="mon-badge">Weeks 3&ndash;4</span>
+            </div>
+            <dl class="mon-facts">
+                <div><dt>Date</dt><dd data-field="e2Date"></dd></div>
+                <div><dt>Current height</dt><dd data-field="e2Height">56 cm</dd></div>
+                <div><dt>New growth observed</dt><dd data-field="e2Growth">Height increased by 1 cm, from 55 cm to 56 cm. Leaf count rose from 2 to 5, with small new leaves emerging along the stem.</dd></div>
+                <div><dt>Condition rating</dt><dd data-field="e2Condition"></dd></div>
+                <div><dt>Challenges / interventions</dt><dd data-field="e2Challenges"></dd></div>
+            </dl>
+            <p class="mon-obs-label">Observations</p>
+            <p data-field="e2Observations">The cutting gained 1 cm and produced three additional leaves since planting. New height and leaf growth show steady progress while the roots continue to establish.</p>
+            <img class="mon-photo" data-field-img="photo2" src="../img/temp2-optimized.jpg" alt="Visit 2 photo" loading="lazy" decoding="async">
+        </div>
+
+        <div class="mon-card">
+            <div class="mon-entry-head">
+                <h3>Entry 3 &mdash; Visit 3</h3>
+                <span class="mon-badge">Weeks 5&ndash;6</span>
+            </div>
+            <dl class="mon-facts">
+                <div><dt>Date</dt><dd data-field="e3Date"></dd></div>
+                <div><dt>Final height</dt><dd data-field="e3Height"></dd></div>
+                <div><dt>Total growth since planting</dt><dd data-field="e3Growth"></dd></div>
+                <div><dt>Overall health assessment</dt><dd data-field="e3Health"></dd></div>
+                <div><dt>Final outlook</dt><dd data-field="e3Outlook"></dd></div>
+            </dl>
+            <p class="mon-obs-label">Observations</p>
+            <p data-field="e3Observations"></p>
+            <div class="mon-compare">
+                <figure>
+                    <img class="mon-photo" src="../img/temp1-optimized.jpg" alt="Entry 1 baseline photo (reused for comparison)" loading="lazy" decoding="async" id="compareBaseline">
+                    <figcaption>Entry 1 &mdash; Baseline</figcaption>
+                </figure>
+                <figure>
+                    <img class="mon-photo" data-field-img="photo3" src="../img/temp1-optimized.jpg" alt="Final photo" loading="lazy" decoding="async">
+                    <figcaption>Entry 3 &mdash; Visit 3</figcaption>
+                </figure>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="../shared/tab-base.js"></script>
+    <script>window.EDITABLE_CONFIG = { pageId: "p2-progress", ownerEmail: "noxrex10@gmail.com" };</script>
+    <script type="module" src="../shared/editable.js"></script>
+    <script>
+        // keep the Entry 3 comparison photo in sync with whatever Entry 1's photo currently is
+        // (Entry 1's own image loads asynchronously from Firestore, so watch it rather than
+        // copying it once at parse time)
+        const baselineImg = document.querySelector('[data-field-img="photo1"]');
+        const compareImg = document.getElementById('compareBaseline');
+        if (baselineImg && compareImg) {
+            compareImg.src = baselineImg.src;
+            new MutationObserver(() => { compareImg.src = baselineImg.src; })
+                .observe(baselineImg, { attributes: true, attributeFilter: ['src'] });
+        }
+    </script>
+</body>
+</html>

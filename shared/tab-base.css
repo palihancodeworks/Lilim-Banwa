@@ -1,0 +1,24 @@
+@font-face { font-family: 'Agrandir'; src: url('../fonts/Agrandir-Regular.otf') format('opentype'); font-weight: normal; }
+@font-face { font-family: 'Agrandir'; src: url('../fonts/Agrandir-TextBold.otf') format('opentype'); font-weight: bold; }
+
+html { overflow: hidden; }   /* no inner scrollbar: profile1.html resizes the frame to fit */
+* { margin: 0; box-sizing: border-box; }
+body { font-family: 'Agrandir', Arial, sans-serif; background: transparent; color: #0a4a2c; padding: 40px 30px 80px; }
+.tab-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 8px 14px;
+    border: 1px solid rgba(10, 74, 44, 0.3);
+    border-radius: 999px;
+    color: #0a4a2c;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.tab-back:hover { background: #0a4a2c; color: #fff; }
+.tab-back:focus-visible { outline: 2px solid #0a4a2c; outline-offset: 3px; }
+h2 { font-size: 26px; margin-bottom: 12px; }
+p { font-size: 16px; line-height: 1.6; max-width: 700px; }

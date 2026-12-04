@@ -1,0 +1,37 @@
+@font-face { font-family: 'Agrandir'; src: url('../fonts/Agrandir-Regular.otf') format('opentype'); font-weight: normal; }
+@font-face { font-family: 'Agrandir'; src: url('../fonts/Agrandir-TextBold.otf') format('opentype'); font-weight: bold; }
+
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px 30px 40px; font-family: 'Agrandir', Arial, sans-serif; background: transparent; color: #1b1b1b; }
+
+.mon-header { max-width: 900px; margin: 0 auto 28px; padding-bottom: 18px; border-bottom: 1px solid #e3e3e3; }
+.mon-header h1 { font-size: 28px; color: #0a4a2c; margin: 0 0 6px; }
+.mon-header p { font-size: 15px; color: #5c7a68; margin: 0; }
+
+.mon-grid { display: flex; flex-direction: column; gap: 20px; max-width: 900px; margin: 0 auto; }
+
+.mon-card { background: #fff; border-radius: 28px; padding: 26px 28px; box-shadow: 0 8px 28px rgba(10, 74, 44, 0.1); }
+.mon-entry-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.mon-entry-head h3 { font-size: 17px; color: #0a4a2c; margin: 0; }
+.mon-badge { font-size: 11.5px; font-weight: 700; color: #0a4a2c; background: #eaf4ec; padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+
+.mon-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; margin: 0 0 18px; }
+.mon-facts div { border-bottom: 1px dashed #e3e3e3; padding-bottom: 8px; }
+.mon-facts dt { font-size: 11.5px; color: #6d8f7c; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 2px; }
+.mon-facts dd { font-size: 14px; color: #1b1b1b; margin: 0; min-height: 1.3em; }
+
+.mon-obs-label { font-size: 12.5px; color: #6d8f7c; text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 6px; }
+.mon-card > p[data-field] { font-size: 14.5px; line-height: 1.7; color: #222; margin: 0 0 18px; text-align: justify; }
+
+.mon-photo { width: 100%; max-height: 320px; object-fit: cover; border-radius: 18px; display: block; }
+
+.mon-compare { display: flex; gap: 16px; margin-top: 6px; }
+.mon-compare figure { flex: 1; margin: 0; }
+.mon-compare .mon-photo { max-height: 220px; }
+.mon-compare figcaption { font-size: 12px; color: #6d8f7c; text-align: center; margin-top: 6px; }
+
+@media (max-width: 700px) {
+    body { padding: 16px 12px 30px; }
+    .mon-facts { grid-template-columns: 1fr; }
+    .mon-compare { flex-direction: column; }
+}
